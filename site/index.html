@@ -32,7 +32,15 @@ header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-cont
 hgroup p{font-size:18px;margin:6px 0 0}
 header div{display:flex;flex-wrap:wrap;gap:12px}
 #lang{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;background:var(--bg);min-height:44px;cursor:pointer}
-#bar button,#theme,#lang{padding:0 20px;border:2px solid var(--ink);border-radius:22px}
+#bar button,#lang{padding:0 20px;border:2px solid var(--ink);border-radius:22px}
+.switch{position:relative;width:80px;height:44px}
+#theme{appearance:none;width:100%;height:100%;margin:0;border:2px solid var(--ink);border-radius:22px;cursor:pointer}
+#theme::before{content:"";position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;background:var(--ink)}
+#theme:checked::before{transform:translateX(36px)}
+.switch svg{position:absolute;top:12px;left:12px;width:20px;height:20px;pointer-events:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.switch svg:last-child{left:48px}
+#theme:not(:checked)+svg,#theme:checked~svg:last-child{color:var(--bg)}
+@media(prefers-reduced-motion:no-preference){#theme::before{transition:transform .2s}}
 #bar #copy{background:var(--ink);color:var(--bg)}
 #bar button:disabled{opacity:.4;cursor:default}
 #stats{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
@@ -60,7 +68,11 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 <option value="fr" lang="fr">Français</option>
 <option value="de" lang="de">Deutsch</option>
 </select>
-<button id="theme" data-i="theme">Tema chiaro/scuro</button>
+<span class="switch">
+<input type="checkbox" role="switch" id="theme" aria-label="Tema scuro">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>
+</span>
 </div>
 </header>
 <div id="cases" role="group" aria-label="Formato del testo">
@@ -119,17 +131,21 @@ const setLang = l => {
   lang = $('lang').value = document.documentElement.lang = l;
   document.title = `Versalia: ${s.title}`;
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = s[e.dataset.i]);
-  $('lang').ariaLabel = s.language; $('cases').ariaLabel = s.group;
+  $('lang').ariaLabel = s.language; $('theme').ariaLabel = $('theme').title = s.theme; $('cases').ariaLabel = s.group;
   T.ariaLabel = s.input; T.placeholder = s.placeholder;
   $('msg').textContent = ''; refresh();
 };
 $('lang').onchange = () => { setLang($('lang').value); try { localStorage.setItem('lang', lang); } catch {} };
-$('theme').onclick = () => {
-  const root = document.documentElement;
-  const now = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  root.dataset.theme = now === 'dark' ? 'light' : 'dark';
+const root = document.documentElement, night = matchMedia('(prefers-color-scheme: dark)');
+const syncTheme = () => { $('theme').checked = root.dataset.theme ? root.dataset.theme === 'dark' : night.matches; };
+$('theme').onchange = () => {
+  root.dataset.theme = $('theme').checked ? 'dark' : 'light';
   try { localStorage.setItem('theme', root.dataset.theme); } catch {}
 };
+night.onchange = syncTheme;
+// The host page (claude.ai) can change the theme too.
+new MutationObserver(syncTheme).observe(root, { attributeFilter: ['data-theme'] });
+syncTheme();
 T.oninput = () => { press(); $('msg').textContent = ''; refresh(); };
 
 // Only present on claude.ai: keeps the text when the page is updated.
