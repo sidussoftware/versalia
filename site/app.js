@@ -4,6 +4,7 @@ let lang = document.documentElement.lang;
 const count = (n, key) => `${n.toLocaleString(lang)} ${I18N[lang][key][new Intl.PluralRules(lang).select(n) === 'one' ? 0 : 1]}`;
 const press = b => document.querySelectorAll('#cases button').forEach(x => x.setAttribute('aria-pressed', x === b));
 const refresh = () => {
+  $('msg').textContent = '';
   const t = T.value;
   $('stats').textContent = [
     count([...t].length, 'chars'),
@@ -16,13 +17,13 @@ const refresh = () => {
   last = t;
 };
 // Setting .value clears the native undo, so we keep previous versions ourselves.
-const set = v => { if (v !== T.value) { past.push(T.value); future.length = 0; T.value = v; typing = false; } $('msg').textContent = ''; refresh(); };
+const set = v => { if (v !== T.value) { past.push(T.value); future.length = 0; T.value = v; typing = false; } refresh(); };
 
 $('cases').onclick = e => {
   const b = e.target.closest('button');
   if (b) { set(CASES[b.dataset.i](T.value, lang)); press(b); }
 };
-const step = (from, to) => { to.push(T.value); T.value = from.pop(); typing = false; press(); $('msg').textContent = ''; refresh(); };
+const step = (from, to) => { to.push(T.value); T.value = from.pop(); typing = false; press(); refresh(); };
 $('undo').onclick = () => step(past, future);
 $('redo').onclick = () => step(future, past);
 document.onkeydown = e => {
@@ -47,7 +48,7 @@ const setLang = l => {
   document.querySelectorAll('[data-i]').forEach(e => e.textContent = s[e.dataset.i]);
   $('lang').ariaLabel = s.language; $('theme').ariaLabel = $('theme').title = s.theme; $('cases').ariaLabel = s.group;
   T.ariaLabel = s.input; T.placeholder = s.placeholder;
-  $('msg').textContent = ''; refresh();
+  refresh();
 };
 $('lang').onchange = () => {
   setLang($('lang').value);
@@ -70,7 +71,7 @@ T.oninput = () => {
   future.length = 0;
   // Everything typed was undone or deleted: the next undo is a button press.
   if (T.value === past.at(-1)) { past.pop(); typing = false; }
-  press(); $('msg').textContent = ''; refresh();
+  press(); refresh();
 };
 
 press();

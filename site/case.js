@@ -13,16 +13,23 @@ const ELIDED = new Set('l d dell all dall nell sull un c s m t v n quest quell s
 const cap = w => w.replace(/^./u, c => c.toUpperCase());
 
 // smallWords: words to keep lower case, for titles only.
-const words = (text, smallWords, lang) => text.toLowerCase().replace(
-  /([\p{L}\p{M}\p{N}]+)(?:(['’])([\p{L}\p{M}\p{N}'’]+))?/gu,
-  (w, a, sep, b, i, s) => {
-    const start = /(^|[.!?:\n])[\s"'«“‘„(¿¡]*$/.test(s.slice(Math.max(0, i - 8), i));
+const words = (text, smallWords, lang) => {
+  let prev = 0;
+  return text.toLowerCase().replace(/([\p{L}\p{M}\p{N}]+)(?:(['’])([\p{L}\p{M}\p{N}'’]+))?/gu, (w, a, sep, b, i, s) => {
+    // Looks at the gap before this word. The x stops ^ from matching after the first word.
+    const start = /(^|[.!?:\n])([^\S\n]|["'«“‘„(¿¡])*$/.test((prev ? 'x' : '') + s.slice(prev, i));
+    prev = i + w.length;
     // In English the last word of a title is capitalized too.
-    const end = lang === 'en' && /^["'”’)]*\s*($|[.!?:\n])/.test(s.slice(i + w.length, i + w.length + 8));
+    const after = /["'”’)]*\s*($|[.!?:\n])/y;
+    after.lastIndex = prev;
+    const end = lang === 'en' && after.test(s);
+    // "E-Mail", but "Arc-en-Ciel".
+    const compound = s[prev] === '-' && s[i - 1] !== '-';
     const small = x => smallWords?.has(x);
     if (sep && ELIDED.has(a)) return (small(a) && !start ? a : cap(a)) + sep + (small(b) ? b : cap(b));
-    return small(w) && !start && !end ? w : cap(w);
+    return small(w) && !start && !end && !compound ? w : cap(w);
   });
+};
 
 const CASES = {
   sentence: (t, lang) => {

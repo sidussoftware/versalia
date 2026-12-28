@@ -14,6 +14,11 @@ eq(C.titleCase("the lord of the rings: what it's for", 'en'), "The Lord of the R
 eq(C.titleCase('¿la casa de los espíritus?', 'es'), '¿La Casa de los Espíritus?');
 eq(C.titleCase("l'école des femmes, aujourd'hui qu'elle", 'fr'), "L'École des Femmes, Aujourd'hui Qu'Elle");
 eq(C.titleCase('die leiden des jungen werther', 'de'), 'Die Leiden des Jungen Werther');
+eq(C.titleCase('la mia e-mail', 'it'), 'La Mia E-Mail');
+eq(C.titleCase('arc-en-ciel', 'fr'), 'Arc-en-Ciel');
+eq(C.titleCase("vedi 'l'amico' di roma", 'it'), "Vedi 'l'Amico' di Roma");
+eq(C.titleCase('casa          di roma', 'it'), 'Casa          di Roma');
+eq(C.titleCase('the end          of it', 'en'), 'The End          of It');
 eq(C.sentence("YES, I'M IN, i.e., HERE. so am I.", 'en'), "Yes, I'm in, i.e., here. So am I.");
 for (const l in I18N) {
   eq(Object.keys(I18N[l]).join(), Object.keys(I18N.it).join(), l);
@@ -23,7 +28,8 @@ for (const f of Object.values(C)) eq(f('', 'it'), '');
 // Long runs of punctuation or blank lines must not freeze the page.
 const start = performance.now();
 C.sentence('\n'.repeat(1e5) + '. '.repeat(1e5), 'it');
-eq(performance.now() - start < 1000, true, 'sentence case is too slow');
+C.titleCase('\n'.repeat(1e5) + 'a' + '. '.repeat(1e5) + 'a' + ' '.repeat(1e5) + 'a', 'en');
+eq(performance.now() - start < 1000, true, 'conversion is too slow');
 
 // Runs app.js on a fake page to check undo and redo.
 const els = {}, el = id => els[id] ??= { value: '', dataset: {}, focus() {} };

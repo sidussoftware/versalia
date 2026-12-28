@@ -120,7 +120,7 @@ cd /opt/versalia && sudo docker compose pull && sudo docker compose up -d
 
 ## Troubleshooting
 
-Site logs, on B: `sudo docker logs versalia`
+Site errors, on B: `sudo docker logs versalia`. Visits are not recorded there: see the access logs in NPM.
 
 | Problem | Likely cause |
 |---|---|
