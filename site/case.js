@@ -1,4 +1,4 @@
-// Parole che nei titoli restano minuscole.
+// Words that stay lower case in titles.
 const SMALL = {
   it: 'il lo la i gli le un uno una di a da in con su per tra fra e ed o od ma del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col coi l d dell all dall nell sull',
   en: 'a an the and but or nor for as at by in of on to from with via vs',
@@ -7,17 +7,17 @@ const SMALL = {
   de: 'der die das den dem des ein eine einen einem einer eines und oder in im an am auf aus bei mit nach von vom zu zum zur für über unter',
 };
 for (const l in SMALL) SMALL[l] = new Set(SMALL[l].split(' '));
-// Prefissi elisi: dopo l'apostrofo inizia una nuova parola ("L'Amico", ma "Don't").
+// Elided prefixes: a new word starts after the apostrophe ("L'Amico", but "Don't").
 const ELIDED = new Set('l d dell all dall nell sull un c s m t v n quest quell sant bell com dov cos quant tutt mezz senz anch j qu jusqu lorsqu puisqu quoiqu'.split(' '));
 
 const cap = w => w.replace(/^./u, c => c.toUpperCase());
 
-// smallWords: parole da lasciare minuscole, se è un titolo.
+// smallWords: words to keep lower case, for titles only.
 const words = (text, smallWords, lang) => text.toLowerCase().replace(
   /([\p{L}\p{M}\p{N}]+)(?:(['’])([\p{L}\p{M}\p{N}'’]+))?/gu,
   (w, a, sep, b, i, s) => {
     const start = /(^|[.!?:\n])[\s"'«“‘„(¿¡]*$/.test(s.slice(Math.max(0, i - 8), i));
-    // In inglese anche l'ultima parola del titolo è maiuscola.
+    // In English the last word of a title is capitalized too.
     const end = lang === 'en' && /^["'”’)]*\s*($|[.!?:\n])/.test(s.slice(i + w.length, i + w.length + 8));
     const small = x => smallWords?.has(x);
     if (sep && ELIDED.has(a)) return (small(a) && !start ? a : cap(a)) + sep + (small(b) ? b : cap(b));

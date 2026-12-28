@@ -1,24 +1,28 @@
 # Versalia
 
-Converte un testo in maiuscolo, minuscolo, formato frase, titolo e altro, direttamente nel browser: il testo non viene inviato a nessun server.
+Converts text to upper case, lower case, sentence case, title case and more, right in the browser: your text is never sent to a server.
 
-- Sette formati, con regole per articoli, preposizioni e apostrofi
-- Italiano, inglese, spagnolo, francese e tedesco
-- Tema chiaro e scuro
-- Nessuna dipendenza e nessuna compilazione
+- Seven formats, with rules for articles, prepositions and apostrophes
+- Italian, English, Spanish, French and German
+- Light and dark theme
+- No dependencies and no build step
 
-## Uso
+## Usage
 
-Apri `site/index.html` nel browser. Per pubblicarlo su un server vedi [DEPLOY.md](DEPLOY.md).
+Open `site/index.html` in a browser. To host it on a server, see [DEPLOY.md](DEPLOY.md).
 
-## Sviluppo
+## Development
 
-- `site/case.js`: conversioni e parole che restano minuscole nei titoli
-- `site/i18n.js`: traduzioni dell'interfaccia
-- `node test.js`: test
+- `site/case.js`: conversions, and the words that stay lower case in titles
+- `site/i18n.js`: interface translations
+- `node test.js`: tests
 
-Per aggiungere una lingua servono un blocco in `i18n.js`, una riga in `SMALL` in `case.js` e una voce nel menu di `index.html`.
+To add a language, add a block to `i18n.js`, a line to `SMALL` in `case.js` and an option to the menu in `index.html`.
 
-## Font
+## Known limits
 
-[Figtree](https://github.com/erikdkennedy/figtree), con licenza SIL Open Font License 1.1 (`site/fonts/OFL.txt`).
+Sentence case and title case do not recognize proper nouns, acronyms or German nouns, so these may lose their capitals.
+
+## License
+
+[MIT](LICENSE), except for the [Figtree](https://github.com/erikdkennedy/figtree) font in `site/fonts`, which is under the SIL Open Font License 1.1 (`site/fonts/OFL.txt`).

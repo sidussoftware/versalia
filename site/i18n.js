@@ -1,4 +1,4 @@
-// Conteggi: [singolare, plurale].
+// Counts: [singular, plural].
 const I18N = {
   it: {
     title: 'Cambia maiuscole e minuscole', theme: 'Tema chiaro/scuro', language: 'Lingua', group: 'Formato del testo',

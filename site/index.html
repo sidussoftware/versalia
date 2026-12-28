@@ -39,7 +39,7 @@ header div{display:flex;flex-wrap:wrap;gap:12px}
 @media(max-width:560px){#cases{grid-template-columns:repeat(2,1fr)}#stats{margin:0;width:100%}}
 </style>
 <script>
-// Nell'head, così la pagina non lampeggia con il tema sbagliato.
+// In the head, so the page does not flash the wrong theme.
 try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
 </script>
 </head>
@@ -98,7 +98,7 @@ const refresh = () => {
   ].join(', ');
   $('undo').disabled = !past.length;
 };
-// Impostare .value azzera l'annulla nativo: teniamo noi le versioni precedenti.
+// Setting .value clears the native undo, so we keep previous versions ourselves.
 const set = v => { if (v !== T.value) { past.push(T.value); T.value = v; } $('msg').textContent = ''; refresh(); };
 
 $('cases').onclick = e => {
@@ -130,7 +130,7 @@ $('theme').onclick = () => {
 };
 T.oninput = () => { press(); $('msg').textContent = ''; refresh(); };
 
-// Presente solo su claude.ai: conserva il testo quando la pagina viene aggiornata.
+// Only present on claude.ai: keeps the text when the page is updated.
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ text: T.value }));
 hot?.ready?.(d => { if (d?.text != null) { T.value = d.text; refresh(); } });

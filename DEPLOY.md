@@ -1,38 +1,38 @@
-# Deploy di Versalia
+# Deploying Versalia
 
 ```
-visitatore → HTTPS → server A (Nginx Proxy Manager) → HTTP 8090 → server B (sito)
+visitor → HTTPS → server A (Nginx Proxy Manager) → HTTP 8090 → server B (site)
 ```
 
 - **Server A:** Nginx Proxy Manager (NPM) in Docker
-- **Server B:** ospita il sito in Docker, nel container `versalia`
-- A e B sono sulla stessa rete interna
+- **Server B:** hosts the site in Docker, in the `versalia` container
+- A and B are on the same internal network
 
-Non serve installare nginx su B: è già nel container. Negli esempi sostituisci `10.0.0.20` con l'IP interno di B e `versalia.example.com` con il tuo dominio. I comandi sono per Debian/Ubuntu.
+There is no need to install nginx on B: it is already in the container. In the examples, replace `10.0.0.20` with B's internal IP and `versalia.example.com` with your domain. The commands are for Debian/Ubuntu.
 
-## 1. Rete
+## 1. Network
 
-- **IP di B fisso:** IP statico o prenotazione DHCP sul router. Se cambia, il sito smette di funzionare.
-- **Router:** inoltra le porte 80 e 443 solo verso A. Non aprire la 8090 verso internet.
-- **DNS:** punta il dominio all'IP pubblico da cui si raggiunge A.
+- **Fixed IP for B:** use a static IP or a DHCP reservation on the router. If the IP changes, the site stops working.
+- **Router:** forward ports 80 and 443 to A only. Do not open 8090 to the internet.
+- **DNS:** point the domain to the public IP that reaches A.
 
-Per trovare l'IP interno di B, esegui su B:
+To find B's internal IP, run this on B:
 
 ```bash
 hostname -I
 ```
 
-Di solito inizia con `192.168.` o `10.`. Gli indirizzi `172.17.` e simili in genere sono di Docker.
+It usually starts with `192.168.` or `10.`. Addresses like `172.17.` generally belong to Docker.
 
-## 2. Server B: avvia il sito
+## 2. Server B: start the site
 
-Controlla che la porta sia libera (se non compare nessuna riga, lo è):
+Check that the port is free (no output means it is):
 
 ```bash
 sudo ss -ltnpH 'sport = :8090'
 ```
 
-Incolla il blocco cambiando solo l'IP nella prima riga:
+Paste this block, changing only the IP on the first line:
 
 ```bash
 IP_B=10.0.0.20
@@ -45,88 +45,88 @@ sudo docker compose up -d
 sleep 2; curl -I http://$IP_B:8090
 ```
 
-Alla fine deve comparire `200 OK`.
+It should end with `200 OK`.
 
-Il file `.env` resta solo su B: git lo ignora.
+The `.env` file stays on B only: git ignores it.
 
-Non togliere l'IP da `ports` in `compose.yaml`: senza, Docker pubblica la porta su tutte le interfacce, e di solito `ufw` non la blocca.
+Do not remove the IP from `ports` in `compose.yaml`: without it, Docker publishes the port on every interface, and `ufw` usually does not block it.
 
-## 3. Server A: verifica il collegamento
+## 3. Server A: check the connection
 
 ```bash
 curl -I http://10.0.0.20:8090
 ```
 
-Deve comparire `200 OK`. Se non risponde, controlla la rete tra A e B prima di continuare.
+It should return `200 OK`. If it does not respond, check the network between A and B before going on.
 
 ## 4. Nginx Proxy Manager
 
 **Hosts → Proxy Hosts → Add Proxy Host**
 
-Scheda **Details**:
+**Details** tab:
 
-| Campo | Valore |
+| Field | Value |
 |---|---|
 | Domain Names | `versalia.example.com` |
 | Scheme | `http` |
 | Forward Hostname / IP | `10.0.0.20` |
 | Forward Port | `8090` |
-| Cache Assets | disattivato |
-| Block Common Exploits | attivato |
-| Websockets Support | disattivato |
+| Cache Assets | off |
+| Block Common Exploits | on |
+| Websockets Support | off |
 
-Scheda **SSL**:
+**SSL** tab:
 
-- **SSL Certificate**: richiedi un nuovo certificato
-- **Force SSL**: attivato
-- **HTTP/2 Support**: attivato
-- Accetta i termini di Let's Encrypt, se richiesto, e salva
+- **SSL Certificate**: request a new certificate
+- **Force SSL**: on
+- **HTTP/2 Support**: on
+- Accept the Let's Encrypt terms if asked, then save
 
-I nomi dei campi possono variare leggermente secondo la versione. Non serve certbot.
+Field names may vary slightly between versions. Certbot is not needed.
 
-## 5. Verifica finale
+## 5. Final check
 
-- [ ] `https://versalia.example.com` si apre senza avvisi
-- [ ] `http://` porta a `https://`
-- [ ] **Copia** mostra "Testo copiato." (funziona solo in HTTPS)
-- [ ] Lingua e tema restano dopo aver ricaricato la pagina
+- [ ] `https://versalia.example.com` opens without warnings
+- [ ] `http://` redirects to `https://`
+- [ ] **Copy** shows "Text copied." (it only works over HTTPS)
+- [ ] Language and theme are kept after reloading the page
 
-## Aggiornare
+## Updating
 
-**Il sito:** su B. Non serve riavviare nulla.
+**The site**, on B. Nothing needs restarting:
 
 ```bash
 cd /opt/versalia && sudo git pull
 ```
 
-Se è cambiato `nginx.conf`, esegui anche `sudo docker compose up -d --force-recreate`.
+If `nginx.conf` changed, also run `sudo docker compose up -d --force-recreate`.
 
-**nginx nel container:**
+**nginx in the container:**
 
 ```bash
 cd /opt/versalia && sudo docker compose pull && sudo docker compose up -d
 ```
 
-## Problemi comuni
+## Troubleshooting
 
-Log del sito, su B: `sudo docker logs versalia`
+Site logs, on B: `sudo docker logs versalia`
 
-| Problema | Causa probabile |
+| Problem | Likely cause |
 |---|---|
-| 502 Bad Gateway | A non raggiunge B: controlla IP, porta e che il container sia avviato (`sudo docker ps` su B). In NPM non usare `localhost`. |
-| `cannot assign requested address` | L'IP in `.env` non è quello di B |
-| `port is already allocated` o `address already in use` | Porta occupata: scegline un'altra e cambiala in `compose.yaml` e in NPM |
-| Nome del container già in uso | `sudo docker rm -f versalia`, poi ripeti l'avvio |
-| Certificato non rilasciato | DNS non ancora aggiornato o porta 80 non inoltrata verso A |
-| 403 Forbidden | I file in `/opt/versalia/site` non sono leggibili: `sudo chmod -R a+rX /opt/versalia/site` |
-| **Copia** non funziona | Il sito è aperto in HTTP invece che in HTTPS |
+| 502 Bad Gateway | A cannot reach B: check the IP, the port and that the container is running (`sudo docker ps` on B). Do not use `localhost` in NPM. |
+| `cannot assign requested address` | The IP in `.env` is not B's |
+| `port is already allocated` or `address already in use` | The port is taken: choose another and change it in `compose.yaml` and in NPM |
+| Container name already in use | `sudo docker rm -f versalia`, then start again |
+| Certificate not issued | DNS not updated yet, or port 80 not forwarded to A |
+| 403 Forbidden | The files in `/opt/versalia/site` are not readable: `sudo chmod -R a+rX /opt/versalia/site` |
+| **Copy** does not work | The site is open over HTTP instead of HTTPS |
 
-## Rimuovere il sito
+## Removing the site
 
-Elimina prima il proxy host in NPM, poi su B:
+Delete the proxy host in NPM first, then on B:
 
 ```bash
 cd /opt/versalia && sudo docker compose down
 ```
 
-I file restano in `/opt/versalia`.
+The files stay in `/opt/versalia`.
