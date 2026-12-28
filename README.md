@@ -16,13 +16,14 @@ Run `python3 -m http.server -d site` and open <http://localhost:8000>. To host i
 
 - `site/case.js`: conversions, and the words that stay lower case in titles
 - `site/i18n.js`: interface translations
+- `site/app.js`, `site/style.css`: behavior and look
 - `src/`: page templates
 - `node build.js`: writes the pages in `site/` from the templates and translations
 - `node test.js`: tests
 
 Do not edit the `index.html` files in `site/`: change `src/`, run `node build.js` and commit the result.
 
-To add a language, add a block to `i18n.js`, a line to `SMALL` in `case.js`, an option to the menu in `src/index.html` and a link in `src/home.html`, then run `node build.js`.
+To add a language, add a block to `i18n.js` and a line to `SMALL` in `case.js`, then run `node build.js`.
 
 ## Privacy notice
 

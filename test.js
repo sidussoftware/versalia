@@ -6,20 +6,41 @@ eq(C.sentence('CIAO MONDO. come STAI? «bene»\nè tardi, 3.5 km. 3 mele'), 'Cia
 eq(C.lower('PERCHÉ NO'), 'perché no');
 eq(C.upper('perché no'), 'PERCHÉ NO');
 eq(C.capitalized("l'amico della città, un po' DON'T"), "L'Amico Della Città, Un Po' Don't");
-eq(C.title("la storia dell'arte e l’amico di roma: il ritorno", 'it'), "La Storia dell'Arte e l’Amico di Roma: Il Ritorno");
+eq(C.titleCase("la storia dell'arte e l’amico di roma: il ritorno", 'it'), "La Storia dell'Arte e l’Amico di Roma: Il Ritorno");
 eq(C.alternating('ciao mondo'), 'cIaO mOnDo');
 eq(C.inverse('Ciao MONDO è 1'), 'cIAO mondo È 1');
-eq(C.title("d'un amico e d'un cane", 'it'), "D'un Amico e d'un Cane");
-eq(C.title("the lord of the rings: what it's for", 'en'), "The Lord of the Rings: What It's For");
-eq(C.title('¿la casa de los espíritus?', 'es'), '¿La Casa de los Espíritus?');
-eq(C.title("l'école des femmes, aujourd'hui qu'elle", 'fr'), "L'École des Femmes, Aujourd'hui Qu'Elle");
-eq(C.title('die leiden des jungen werther', 'de'), 'Die Leiden des Jungen Werther');
+eq(C.titleCase("d'un amico e d'un cane", 'it'), "D'un Amico e d'un Cane");
+eq(C.titleCase("the lord of the rings: what it's for", 'en'), "The Lord of the Rings: What It's For");
+eq(C.titleCase('¿la casa de los espíritus?', 'es'), '¿La Casa de los Espíritus?');
+eq(C.titleCase("l'école des femmes, aujourd'hui qu'elle", 'fr'), "L'École des Femmes, Aujourd'hui Qu'Elle");
+eq(C.titleCase('die leiden des jungen werther', 'de'), 'Die Leiden des Jungen Werther');
 eq(C.sentence("YES, I'M IN, i.e., HERE. so am I.", 'en'), "Yes, I'm in, i.e., here. So am I.");
 for (const l in I18N) {
   eq(Object.keys(I18N[l]).join(), Object.keys(I18N.it).join(), l);
-  eq(C.title(I18N[l].titleCase, l), I18N[l].titleCase);
+  eq(C.titleCase(I18N[l].titleCase, l), I18N[l].titleCase);
 }
 for (const f of Object.values(C)) eq(f('', 'it'), '');
+// Long runs of punctuation or blank lines must not freeze the page.
+const start = performance.now();
+C.sentence('\n'.repeat(1e5) + '. '.repeat(1e5), 'it');
+eq(performance.now() - start < 1000, true, 'sentence case is too slow');
+
+// Runs app.js on a fake page to check undo.
+const els = {}, el = id => els[id] ??= { value: '', dataset: {}, focus() {} };
+el('text').value = I18N.it.sample;
+require('vm').runInNewContext(require('fs').readFileSync(`${__dirname}/site/app.js`, 'utf8'), {
+  CASES: C, I18N, matchMedia: () => ({}),
+  document: { getElementById: el, querySelectorAll: () => [], documentElement: { lang: 'it', dataset: {} } },
+});
+const T = el('text'), type = v => { T.value = v; T.oninput(); };
+const undo = want => { el('undo').onclick(); eq(T.value, want); };
+type('c'); type('ciao');
+el('cases').onclick({ target: { closest: () => ({ dataset: { i: 'upper' } }) } });
+type('CIAO a'); type('CIAO a tutti');
+el('clear').onclick();
+undo('CIAO a tutti'); undo('CIAO'); undo('ciao'); undo(I18N.it.sample);
+eq(el('undo').disabled, true);
+
 const pages = require('./build.js');
 for (const f in pages) eq(require('fs').readFileSync(`${__dirname}/site/${f}`, 'utf8'), pages[f], `${f} is out of date: run node build.js`);
 console.log('ok');

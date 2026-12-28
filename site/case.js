@@ -25,11 +25,20 @@ const words = (text, smallWords, lang) => text.toLowerCase().replace(
   });
 
 const CASES = {
-  sentence: (t, lang) => (lang === 'en' ? t.toLowerCase().replace(/(?<![\p{L}\p{N}.])i(?![\p{L}\p{N}]|\.\p{L})/gu, 'I') : t.toLowerCase()).replace(/(^|[.!?]["'”’»)\]]*\s|\n)([^\p{L}\p{N}]*)(\p{L})/gu, (_, a, b, c) => a + b + c.toUpperCase()),
+  sentence: (t, lang) => {
+    t = t.toLowerCase();
+    if (lang === 'en') t = t.replace(/(?<![\p{L}\p{N}.])i(?![\p{L}\p{N}]|\.\p{L})/gu, 'I');
+    let start = true;
+    return t.replace(/([\p{L}\p{N}]+)|[.!?]["'”’»)\]]*(?=\s)|\n/gu, (m, word) => {
+      const up = start && word;
+      start = !word;
+      return up ? cap(m) : m;
+    });
+  },
   lower: t => t.toLowerCase(),
   upper: t => t.toUpperCase(),
   capitalized: t => words(t),
-  title: (t, lang) => words(t, SMALL[lang], lang),
+  titleCase: (t, lang) => words(t, SMALL[lang], lang),
   alternating: t => { let n = 0; return t.replace(/\p{L}/gu, c => n++ % 2 ? c.toUpperCase() : c.toLowerCase()); },
   inverse: t => t.replace(/\p{L}/gu, c => c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()),
 };

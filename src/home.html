@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Versalia</title>
 <meta name="viewport" content="width=device-width">
+<link rel="icon" href="icon.svg">
 {{links}}
 <style>
 :root{color-scheme:light dark}
@@ -20,11 +21,7 @@ location.replace(([saved, ...navigator.languages.map(l => l.slice(0, 2))].find(l
 <body>
 <h1>Versalia</h1>
 <nav>
-<a href="it/" lang="it">Italiano</a><br>
-<a href="en/" lang="en">English</a><br>
-<a href="es/" lang="es">Español</a><br>
-<a href="fr/" lang="fr">Français</a><br>
-<a href="de/" lang="de">Deutsch</a>
+{{nav}}
 </nav>
 </body>
 </html>

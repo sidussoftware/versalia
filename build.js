@@ -2,22 +2,22 @@
 const fs = require('fs'), path = require('path');
 const I18N = require('./site/i18n.js');
 const langs = Object.keys(I18N);
-const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const fill = (file, vars) => fs.readFileSync(path.join(__dirname, 'src', file), 'utf8').replace(/\{\{(\w+)\}\}/g, (m, k) => {
+  if (!(k in vars)) throw new Error(`Missing ${k} in ${file}`);
+  return vars[k];
+});
 
 // nginx.conf replaces SITE_HOST with the real domain: search engines need full addresses.
 const url = l => `https://SITE_HOST/${l ? l + '/' : ''}`;
-const alternates = ['', ...langs].map(l => `<link rel="alternate" hreflang="${l || 'x-default'}" href="${url(l)}">`);
+const links = ['', ...langs].map(l => `<link rel="alternate" hreflang="${l || 'x-default'}" href="${url(l)}">`).join('\n');
+const options = langs.map(l => `<option value="${l}" lang="${l}">${I18N[l].name}</option>`).join('\n');
+const nav = langs.map(l => `<a href="${l}/" lang="${l}">${I18N[l].name}</a>`).join('<br>\n');
 
-const pages = { 'index.html': read('home.html').replace('{{links}}', alternates.join('\n')).replace('{{langs}}', JSON.stringify(langs)) };
+const pages = { 'index.html': fill('home.html', { links, nav, langs: JSON.stringify(langs) }) };
 for (const lang of langs) {
-  const links = [`<link rel="canonical" href="${url(lang)}">`, ...alternates].join('\n');
-  pages[`${lang}/index.html`] = read('index.html').replace(/\{\{(\w+)\}\}/g, (m, k) => {
-    if (k === 'links') return links;
-    if (k === 'lang') return lang;
-    if (!(k in I18N[lang])) throw new Error(`Missing ${k} in ${lang}`);
-    return esc(I18N[lang][k]);
-  });
+  const text = Object.fromEntries(Object.entries(I18N[lang]).map(([k, v]) => [k, esc(v)]));
+  pages[`${lang}/index.html`] = fill('index.html', { ...text, lang, options, links: `<link rel="canonical" href="${url(lang)}">\n${links}` });
 }
 
 if (require.main === module) for (const f in pages) {
