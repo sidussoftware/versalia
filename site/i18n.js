@@ -1,7 +1,8 @@
 // Counts: [singular, plural].
 const I18N = {
   it: {
-    title: 'Cambia maiuscole e minuscole', theme: 'Tema scuro', language: 'Lingua', group: 'Formato del testo',
+    title: 'Cambia maiuscole e minuscole',
+    description: 'Converti online un testo in maiuscolo, minuscolo, formato frase, titolo e altro. Gratis, e il testo resta nel tuo browser.', theme: 'Tema scuro', language: 'Lingua', group: 'Formato del testo',
     sentence: 'Formato frase', lower: 'minuscolo', upper: 'MAIUSCOLO', capitalized: 'Iniziali Maiuscole', titleCase: 'Titolo di un Libro', alternating: 'aLtErNaTo', inverse: 'iNVERSO',
     input: 'Testo da convertire', placeholder: 'Scrivi o incolla qui il testo',
     sample: 'questo è un testo di esempio. SOSTITUISCILO con il tuo, poi scegli un formato qui sopra!',
@@ -11,7 +12,8 @@ const I18N = {
     chars: ['carattere', 'caratteri'], words: ['parola', 'parole'], sentences: ['frase', 'frasi'], lines: ['riga', 'righe'],
   },
   en: {
-    title: 'Change text case', theme: 'Dark theme', language: 'Language', group: 'Text format',
+    title: 'Change text case',
+    description: 'Convert text online to upper case, lower case, sentence case, title case and more. Free, and your text stays in your browser.', theme: 'Dark theme', language: 'Language', group: 'Text format',
     sentence: 'Sentence case', lower: 'lower case', upper: 'UPPER CASE', capitalized: 'Capitalized Case', titleCase: 'Title of a Book', alternating: 'aLtErNaTiNg', inverse: 'iNVERSE',
     input: 'Text to convert', placeholder: 'Type or paste your text here',
     sample: 'this is a sample text. REPLACE IT with your own, then choose a format above!',
@@ -21,7 +23,8 @@ const I18N = {
     chars: ['character', 'characters'], words: ['word', 'words'], sentences: ['sentence', 'sentences'], lines: ['line', 'lines'],
   },
   es: {
-    title: 'Cambiar mayúsculas y minúsculas', theme: 'Tema oscuro', language: 'Idioma', group: 'Formato del texto',
+    title: 'Cambiar mayúsculas y minúsculas',
+    description: 'Convierte texto en línea a mayúsculas, minúsculas, tipo oración, título y más. Gratis, y el texto no sale de tu navegador.', theme: 'Tema oscuro', language: 'Idioma', group: 'Formato del texto',
     sentence: 'Tipo oración', lower: 'minúsculas', upper: 'MAYÚSCULAS', capitalized: 'Iniciales Mayúsculas', titleCase: 'Título de un Libro', alternating: 'aLtErNaDo', inverse: 'iNVERSO',
     input: 'Texto para convertir', placeholder: 'Escribe o pega aquí el texto',
     sample: 'este es un texto de ejemplo. SUSTITÚYELO por el tuyo y elige un formato arriba.',
@@ -31,7 +34,8 @@ const I18N = {
     chars: ['carácter', 'caracteres'], words: ['palabra', 'palabras'], sentences: ['frase', 'frases'], lines: ['línea', 'líneas'],
   },
   fr: {
-    title: 'Changer majuscules et minuscules', theme: 'Thème sombre', language: 'Langue', group: 'Format du texte',
+    title: 'Changer majuscules et minuscules',
+    description: 'Convertissez un texte en ligne en majuscules, minuscules, format phrase, titre et plus. Gratuit, et le texte reste dans votre navigateur.', theme: 'Thème sombre', language: 'Langue', group: 'Format du texte',
     sentence: 'Format phrase', lower: 'minuscules', upper: 'MAJUSCULES', capitalized: 'Initiales Majuscules', titleCase: "Titre d'un Livre", alternating: 'aLtErNé', inverse: 'iNVERSÉ',
     input: 'Texte à convertir', placeholder: 'Saisissez ou collez votre texte ici',
     sample: 'ceci est un exemple de texte. REMPLACEZ-LE par le vôtre, puis choisissez un format ci-dessus.',
@@ -41,7 +45,8 @@ const I18N = {
     chars: ['caractère', 'caractères'], words: ['mot', 'mots'], sentences: ['phrase', 'phrases'], lines: ['ligne', 'lignes'],
   },
   de: {
-    title: 'Groß- und Kleinschreibung ändern', theme: 'Dunkles Design', language: 'Sprache', group: 'Textformat',
+    title: 'Groß- und Kleinschreibung ändern',
+    description: 'Text online in Großbuchstaben, Kleinbuchstaben, Satz- oder Titelschreibweise umwandeln. Kostenlos, und der Text bleibt in deinem Browser.', theme: 'Dunkles Design', language: 'Sprache', group: 'Textformat',
     sentence: 'Satzanfang groß', lower: 'klein', upper: 'GROSS', capitalized: 'Wortanfänge Groß', titleCase: 'Titel eines Buches', alternating: 'aBwEcHsElNd', inverse: 'uMGEKEHRT',
     input: 'Umzuwandelnder Text', placeholder: 'Text hier eingeben oder einfügen',
     sample: 'dies ist ein beispieltext. ERSETZE IHN durch deinen eigenen und wähle oben ein format!',

@@ -20,4 +20,6 @@ for (const l in I18N) {
   eq(C.title(I18N[l].titleCase, l), I18N[l].titleCase);
 }
 for (const f of Object.values(C)) eq(f('', 'it'), '');
+const pages = require('./build.js');
+for (const f in pages) eq(require('fs').readFileSync(`${__dirname}/site/${f}`, 'utf8'), pages[f], `${f} is out of date: run node build.js`);
 console.log('ok');

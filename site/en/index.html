@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Versalia: Change text case</title>
+<meta name="description" content="Convert text online to upper case, lower case, sentence case, title case and more. Free, and your text stays in your browser.">
+<link rel="canonical" href="https://SITE_HOST/en/">
+<link rel="alternate" hreflang="x-default" href="https://SITE_HOST/">
+<link rel="alternate" hreflang="it" href="https://SITE_HOST/it/">
+<link rel="alternate" hreflang="en" href="https://SITE_HOST/en/">
+<link rel="alternate" hreflang="es" href="https://SITE_HOST/es/">
+<link rel="alternate" hreflang="fr" href="https://SITE_HOST/fr/">
+<link rel="alternate" hreflang="de" href="https://SITE_HOST/de/">
+<meta name="viewport" content="width=device-width">
+<style>
+/* Figtree, SIL Open Font License 1.1: fonts/OFL.txt */
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(../fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+D, U+20, U+A0, U+100-113, U+116-127, U+12A-12B, U+12E-130, U+132-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-161, U+164-165, U+16A-17E, U+1CD-1CE, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(../fonts/figtree-latin-wght-normal.woff2) format('woff2');unicode-range:U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#000,#f4f5f7);--line:light-dark(#e6261f,#ff4a42);--focus:light-dark(#0a5cff,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:clamp(24px,4vw,56px) max(16px,4vw)}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+/* The caret already shows focus here. */
+textarea:focus-visible{outline:0}
+#cases{display:grid;grid-template-columns:repeat(7,1fr)}
+#cases button{position:relative;padding:8px 4px 34px}
+#cases button::before,#cases button::after{content:"";position:absolute;bottom:0}
+#cases button::before{left:0;right:0;height:10px;background:var(--line)}
+#cases button::after{left:50%;width:26px;height:26px;margin:0 0 -8px -13px;border:6px solid var(--ink);border-radius:50%;background:var(--bg);z-index:1}
+#cases button:hover::after,#cases button[aria-pressed=true]::after{background:var(--line)}
+textarea{display:block;width:100%;height:max(260px,44vh);padding:28px 20px 20px;border:10px solid var(--line);border-top:0;border-radius:0 0 24px 24px;background:var(--bg);color:inherit;font:18px/1.6 Figtree,system-ui,sans-serif;resize:vertical}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:28px}
+#bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+hgroup p{font-size:18px;margin:6px 0 0}
+header div{display:flex;flex-wrap:wrap;gap:12px}
+#lang{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;background:var(--bg);min-height:44px;cursor:pointer}
+#bar button,#lang{padding:0 20px;border:2px solid var(--ink);border-radius:22px}
+.lang{position:relative}
+#lang{appearance:none;padding-right:48px}
+.lang svg{position:absolute;top:12px;right:18px;width:20px;height:20px;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+/* Browsers without base-select keep their own list. */
+@supports(appearance:base-select){
+#lang,#lang::picker(select){appearance:base-select}
+#lang{align-items:center}
+#lang::picker-icon{display:none}
+#lang::picker(select){margin-top:8px;padding:6px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);color:var(--ink)}
+#lang option{min-height:44px;padding:0 14px;border-radius:14px;align-items:center;cursor:pointer}
+#lang option::checkmark{display:none}
+#lang option:hover,#lang option:focus-visible{background:color-mix(in srgb,var(--ink) 12%,var(--bg));outline:0}
+#lang option:checked{background:var(--ink);color:var(--bg)}
+#lang option:checked:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+}
+.switch{position:relative;width:80px;height:44px}
+#theme{appearance:none;width:100%;height:100%;margin:0;border:2px solid var(--ink);border-radius:22px;cursor:pointer}
+#theme::before{content:"";position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;background:var(--ink)}
+#theme:checked::before{transform:translateX(36px)}
+.switch svg{position:absolute;top:12px;left:12px;width:20px;height:20px;pointer-events:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.switch svg:last-child{left:48px}
+#theme:not(:checked)+svg,#theme:checked~svg:last-child{color:var(--bg)}
+@media(prefers-reduced-motion:no-preference){#theme::before{transition:transform .2s}}
+#bar #copy{background:var(--ink);color:var(--bg)}
+#bar button:disabled{opacity:.4;cursor:default}
+#stats{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
+#msg{min-height:1.55em;margin:12px 0 0}
+@media(max-width:900px){#cases{grid-template-columns:repeat(4,1fr);row-gap:14px}#cases button:last-child{grid-column:span 2}}
+@media(max-width:560px){#cases{grid-template-columns:repeat(2,1fr)}#stats{margin:0;width:100%}}
+</style>
+<script>
+// In the head, so the page does not flash the wrong theme.
+try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<main>
+<header>
+<hgroup>
+<h1>Versalia</h1>
+<p data-i="title">Change text case</p>
+</hgroup>
+<div>
+<span class="lang">
+<select id="lang" aria-label="Language">
+<option value="it" lang="it">Italiano</option>
+<option value="en" lang="en">English</option>
+<option value="es" lang="es">Español</option>
+<option value="fr" lang="fr">Français</option>
+<option value="de" lang="de">Deutsch</option>
+</select>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+</span>
+<span class="switch">
+<input type="checkbox" role="switch" id="theme" aria-label="Dark theme">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg>
+</span>
+</div>
+</header>
+<div id="cases" role="group" aria-label="Text format">
+<button data-case="sentence" data-i="sentence">Sentence case</button>
+<button data-case="lower" data-i="lower">lower case</button>
+<button data-case="upper" data-i="upper">UPPER CASE</button>
+<button data-case="capitalized" data-i="capitalized">Capitalized Case</button>
+<button data-case="title" data-i="titleCase">Title of a Book</button>
+<button data-case="alternating" data-i="alternating">aLtErNaTiNg</button>
+<button data-case="inverse" data-i="inverse">iNVERSE</button>
+</div>
+<textarea id="text" aria-label="Text to convert" placeholder="Type or paste your text here" spellcheck="false">this is a sample text. REPLACE IT with your own, then choose a format above!</textarea>
+<div id="bar">
+<button id="copy" data-i="copy">Copy</button>
+<button id="undo" data-i="undo" disabled>Undo</button>
+<button id="clear" data-i="clear">Clear</button>
+<p id="stats"></p>
+</div>
+<p id="msg" role="status"></p>
+<p data-i="privacy">Your text is processed in your browser and is not sent to any server.</p>
+</main>
+<script src="../case.js"></script>
+<script src="../i18n.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), T = $('text'), past = [];
+let lang = document.documentElement.lang;
+const count = (n, key) => `${n.toLocaleString(lang)} ${I18N[lang][key][new Intl.PluralRules(lang).select(n) === 'one' ? 0 : 1]}`;
+const press = b => document.querySelectorAll('[data-case]').forEach(x => x.setAttribute('aria-pressed', x === b));
+const refresh = () => {
+  const t = T.value;
+  $('stats').textContent = [
+    count([...t].length, 'chars'),
+    count((t.match(/\S+/g) || []).length, 'words'),
+    count(t.split(/[.!?…]+(?=\s|$)|\n+/).filter(s => /[\p{L}\p{N}]/u.test(s)).length, 'sentences'),
+    count(t ? t.split('\n').length : 0, 'lines'),
+  ].join(', ');
+  $('undo').disabled = !past.length;
+};
+// Setting .value clears the native undo, so we keep previous versions ourselves.
+const set = v => { if (v !== T.value) { past.push(T.value); T.value = v; } $('msg').textContent = ''; refresh(); };
+
+$('cases').onclick = e => {
+  const b = e.target.closest('button');
+  if (b) { set(CASES[b.dataset.case](T.value, lang)); press(b); }
+};
+$('undo').onclick = () => { T.value = past.pop(); press(); $('msg').textContent = ''; refresh(); };
+$('clear').onclick = () => { set(''); press(); T.focus(); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(T.value); $('msg').textContent = I18N[lang].copied; }
+  catch { T.select(); $('msg').textContent = I18N[lang].copyFailed; }
+};
+const setLang = l => {
+  const s = I18N[l];
+  if (T.value === I18N[lang].sample) T.value = s.sample;
+  lang = $('lang').value = document.documentElement.lang = l;
+  document.title = `Versalia: ${s.title}`;
+  document.querySelectorAll('[data-i]').forEach(e => e.textContent = s[e.dataset.i]);
+  $('lang').ariaLabel = s.language; $('theme').ariaLabel = $('theme').title = s.theme; $('cases').ariaLabel = s.group;
+  T.ariaLabel = s.input; T.placeholder = s.placeholder;
+  $('msg').textContent = ''; refresh();
+};
+$('lang').onchange = () => {
+  setLang($('lang').value);
+  try { localStorage.setItem('lang', lang); } catch {}
+  // Changes the address without a reload, which would lose the text and undo. Fails on file://.
+  try { history.replaceState(null, '', `../${lang}/`); } catch {}
+};
+const root = document.documentElement, night = matchMedia('(prefers-color-scheme: dark)');
+const syncTheme = () => { $('theme').checked = root.dataset.theme ? root.dataset.theme === 'dark' : night.matches; };
+$('theme').onchange = () => {
+  root.dataset.theme = $('theme').checked ? 'dark' : 'light';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+};
+night.onchange = syncTheme;
+// The host page (claude.ai) can change the theme too.
+new MutationObserver(syncTheme).observe(root, { attributeFilter: ['data-theme'] });
+syncTheme();
+T.oninput = () => { press(); $('msg').textContent = ''; refresh(); };
+
+// Only present on claude.ai: keeps the text when the page is updated.
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ text: T.value }));
+hot?.ready?.(d => { if (d?.text != null) { T.value = d.text; refresh(); } });
+press();
+setLang(lang);
+}
+</script>
+</body>
+</html>

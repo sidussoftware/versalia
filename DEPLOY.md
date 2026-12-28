@@ -88,8 +88,19 @@ Field names may vary slightly between versions. Certbot is not needed.
 
 - [ ] `https://versalia.example.com` opens without warnings
 - [ ] `http://` redirects to `https://`
+- [ ] The home page goes to your language, for example `/en/`
 - [ ] **Copy** shows "Text copied." (it only works over HTTPS)
 - [ ] Language and theme are kept after reloading the page
+
+## Search engines
+
+Each language has its own address (`/it/`, `/en/`, `/es/`, `/fr/`, `/de/`). nginx fills in your domain, so there is nothing to configure. To check, this should list your domain and not `SITE_HOST`:
+
+```bash
+curl -s https://versalia.example.com/en/ | grep hreflang
+```
+
+To get listed sooner, add the site to [Google Search Console](https://search.google.com/search-console) and request indexing of the five pages.
 
 ## Updating
 
