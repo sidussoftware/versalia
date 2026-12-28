@@ -49,6 +49,8 @@ It should end with `200 OK`.
 
 The `echo` line creates `.env`, which is not in the repository: git ignores it, so your IP stays on B. You can also copy `.env.example` to `.env` and edit it.
 
+To use another port, add `VERSALIA_PORT=8091` to `.env`, run `sudo docker compose up -d`, and use that port instead of 8090 in the steps below.
+
 Do not remove the IP from `ports` in `compose.yaml`: without it, Docker publishes the port on every interface, and `ufw` usually does not block it.
 
 ## 3. Server A: check the connection
@@ -126,7 +128,7 @@ Site errors, on B: `sudo docker logs versalia`. Visits are not recorded there: s
 |---|---|
 | 502 Bad Gateway | A cannot reach B: check the IP, the port and that the container is running (`sudo docker ps` on B). Do not use `localhost` in NPM. |
 | `cannot assign requested address` | The IP in `.env` is not B's |
-| `port is already allocated` or `address already in use` | The port is taken: choose another and change it in `compose.yaml` and in NPM |
+| `port is already allocated` or `address already in use` | The port is taken: choose another, set `VERSALIA_PORT` in `.env`, run `sudo docker compose up -d` and change it in NPM |
 | Container name already in use | `sudo docker rm -f versalia`, then start again |
 | Certificate not issued | DNS not updated yet, or port 80 not forwarded to A |
 | 403 Forbidden | The files in `/opt/versalia/site` are not readable: `sudo chmod -R a+rX /opt/versalia/site` |

@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     ports:
       # Without the IP, Docker would publish the port on every interface.
-      - "${VERSALIA_IP:?set VERSALIA_IP in the .env file}:8090:80"
+      - "${VERSALIA_IP:?set VERSALIA_IP in the .env file}:${VERSALIA_PORT:-8090}:80"
     volumes:
       - ./site:/usr/share/nginx/html:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
