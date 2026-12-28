@@ -14,7 +14,7 @@ const I18N = {
     policyTitle: 'Informativa privacy', contact: 'Titolare e contatti:',
     policy: `Cookie: nessuno. Il sito ricorda solo il tema e la lingua che scegli, nella memoria del tuo browser. Puoi cancellarli dalle impostazioni del browser.
 
-Dati tecnici: quando apri una pagina, il server può registrare indirizzo IP, data e ora, pagina richiesta e tipo di browser. Servono solo a far funzionare e proteggere il sito, in base al nostro legittimo interesse, e sono conservati per il tempo strettamente necessario.
+Dati tecnici: quando apri una pagina, il server può registrare indirizzo IP, data e ora, pagina richiesta e tipo di browser. Servono solo a far funzionare e proteggere il sito, in base al nostro legittimo interesse. I registri degli accessi sono di norma eliminati dopo circa 5 settimane. Quelli degli errori possono restare più a lungo, finché non vengono sostituiti da registri più recenti.
 
 Non usiamo statistiche, pubblicità o profilazione.
 
@@ -37,7 +37,7 @@ Ultimo aggiornamento: 28 dicembre 2026.`,
     policyTitle: 'Privacy notice', contact: 'Data controller and contact:',
     policy: `Cookies: none. The site only remembers the theme and language you choose, in your browser's storage. You can delete them in your browser settings.
 
-Technical data: when you open a page, the server may record your IP address, the date and time, the page requested and your browser type. This is used only to run and protect the site, based on our legitimate interest, and is kept only as long as strictly necessary.
+Technical data: when you open a page, the server may record your IP address, the date and time, the page requested and your browser type. This is used only to run and protect the site, based on our legitimate interest. Access logs are normally deleted after about 5 weeks. Error logs may stay longer, until newer logs replace them.
 
 We do not use analytics, advertising or profiling.
 
@@ -60,7 +60,7 @@ Last updated: 28 December 2026.`,
     policyTitle: 'Aviso de privacidad', contact: 'Responsable y contacto:',
     policy: `Cookies: ninguna. El sitio solo recuerda el tema y el idioma que eliges, en la memoria de tu navegador. Puedes borrarlos en la configuración del navegador.
 
-Datos técnicos: cuando abres una página, el servidor puede registrar la dirección IP, la fecha y la hora, la página solicitada y el tipo de navegador. Solo sirven para hacer funcionar y proteger el sitio, sobre la base de nuestro interés legítimo, y se conservan el tiempo estrictamente necesario.
+Datos técnicos: cuando abres una página, el servidor puede registrar la dirección IP, la fecha y la hora, la página solicitada y el tipo de navegador. Solo sirven para hacer funcionar y proteger el sitio, sobre la base de nuestro interés legítimo. Los registros de acceso se eliminan normalmente después de unas 5 semanas. Los de errores pueden permanecer más tiempo, hasta que otros más recientes los sustituyan.
 
 No usamos estadísticas, publicidad ni elaboración de perfiles.
 
@@ -83,7 +83,7 @@ Tus derechos: puedes solicitar el acceso, la rectificación, la supresión o la 
     policyTitle: 'Politique de confidentialité', contact: 'Responsable du traitement et contact :',
     policy: `Cookies : aucun. Le site retient seulement le thème et la langue que vous choisissez, dans la mémoire de votre navigateur. Vous pouvez les effacer dans les paramètres du navigateur.
 
-Données techniques : lorsque vous ouvrez une page, le serveur peut enregistrer l'adresse IP, la date et l'heure, la page demandée et le type de navigateur. Elles servent uniquement à faire fonctionner et à protéger le site, sur la base de notre intérêt légitime, et sont conservées le temps strictement nécessaire.
+Données techniques : lorsque vous ouvrez une page, le serveur peut enregistrer l'adresse IP, la date et l'heure, la page demandée et le type de navigateur. Elles servent uniquement à faire fonctionner et à protéger le site, sur la base de notre intérêt légitime. Les journaux d'accès sont normalement supprimés après environ 5 semaines. Les journaux d'erreurs peuvent rester plus longtemps, jusqu'à ce que des journaux plus récents les remplacent.
 
 Nous n'utilisons ni statistiques, ni publicité, ni profilage.
 
@@ -106,7 +106,7 @@ Dernière mise à jour : 28 décembre 2026.`,
     policyTitle: 'Datenschutzhinweise', contact: 'Verantwortlicher und Kontakt:',
     policy: `Cookies: keine. Die Website merkt sich nur das gewählte Design und die Sprache im Speicher deines Browsers. Du kannst beides in den Browsereinstellungen löschen.
 
-Technische Daten: Wenn du eine Seite öffnest, kann der Server IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite und den Browsertyp speichern. Sie dienen nur dem Betrieb und Schutz der Website auf Grundlage unseres berechtigten Interesses und werden nur so lange wie unbedingt nötig aufbewahrt.
+Technische Daten: Wenn du eine Seite öffnest, kann der Server IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite und den Browsertyp speichern. Sie dienen nur dem Betrieb und Schutz der Website auf Grundlage unseres berechtigten Interesses. Zugriffsprotokolle werden normalerweise nach etwa 5 Wochen gelöscht. Fehlerprotokolle können länger bestehen bleiben, bis neuere Protokolle sie ersetzen.
 
 Wir verwenden keine Statistiken, keine Werbung und kein Profiling.
 
