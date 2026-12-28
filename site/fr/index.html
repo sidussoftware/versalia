@@ -65,6 +65,10 @@ header div{display:flex;flex-wrap:wrap;gap:12px}
 #bar #copy{background:var(--ink);color:var(--bg)}
 #bar button:disabled{opacity:.4;cursor:default}
 #stats{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
+details{max-width:68ch}
+summary{padding:10px 0;font-weight:600;cursor:pointer}
+#policy{white-space:pre-line;margin-top:0}
+a{color:inherit}
 #msg{min-height:1.55em;margin:12px 0 0}
 @media(max-width:900px){#cases{grid-template-columns:repeat(4,1fr);row-gap:14px}#cases button:last-child{grid-column:span 2}}
 @media(max-width:560px){#cases{grid-template-columns:repeat(2,1fr)}#stats{margin:0;width:100%}}
@@ -117,6 +121,19 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 </div>
 <p id="msg" role="status"></p>
 <p data-i="privacy">Le texte est traité dans votre navigateur et n'est envoyé à aucun serveur.</p>
+<details>
+<summary data-i="policyTitle">Politique de confidentialité</summary>
+<p id="policy" data-i="policy">Cookies : aucun. Le site retient seulement le thème et la langue que vous choisissez, dans la mémoire de votre navigateur. Vous pouvez les effacer dans les paramètres du navigateur.
+
+Données techniques : lorsque vous ouvrez une page, le serveur peut enregistrer l'adresse IP, la date et l'heure, la page demandée et le type de navigateur. Elles servent uniquement à faire fonctionner et à protéger le site, sur la base de notre intérêt légitime, et sont conservées le temps strictement nécessaire.
+
+Nous n'utilisons ni statistiques, ni publicité, ni profilage.
+
+Vos droits : vous pouvez demander l'accès, la rectification, l'effacement ou la limitation de vos données, vous opposer à leur utilisation et introduire une réclamation auprès de l'autorité de protection des données.
+
+Dernière mise à jour : 28 décembre 2026.</p>
+<p><span data-i="contact">Responsable du traitement et contact :</span> <a href="https://github.com/sidussoftware/versalia/issues">sidussoftware</a></p>
+</details>
 </main>
 <script src="../case.js"></script>
 <script src="../i18n.js"></script>

@@ -24,6 +24,10 @@ Do not edit the `index.html` files in `site/`: change `src/`, run `node build.js
 
 To add a language, add a block to `i18n.js`, a line to `SMALL` in `case.js`, an option to the menu in `src/index.html` and a link in `src/home.html`, then run `node build.js`.
 
+## Privacy notice
+
+The notice at the bottom of each page names sidussoftware. If you host your own copy, change the contact in `src/index.html` and check that the text in `site/i18n.js` matches your server.
+
 ## Known limits
 
 Sentence case and title case do not recognize proper nouns, acronyms or German nouns, so these may lose their capitals.

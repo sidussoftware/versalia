@@ -59,6 +59,10 @@ header div{display:flex;flex-wrap:wrap;gap:12px}
 #bar #copy{background:var(--ink);color:var(--bg)}
 #bar button:disabled{opacity:.4;cursor:default}
 #stats{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
+details{max-width:68ch}
+summary{padding:10px 0;font-weight:600;cursor:pointer}
+#policy{white-space:pre-line;margin-top:0}
+a{color:inherit}
 #msg{min-height:1.55em;margin:12px 0 0}
 @media(max-width:900px){#cases{grid-template-columns:repeat(4,1fr);row-gap:14px}#cases button:last-child{grid-column:span 2}}
 @media(max-width:560px){#cases{grid-template-columns:repeat(2,1fr)}#stats{margin:0;width:100%}}
@@ -111,6 +115,11 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 </div>
 <p id="msg" role="status"></p>
 <p data-i="privacy">{{privacy}}</p>
+<details>
+<summary data-i="policyTitle">{{policyTitle}}</summary>
+<p id="policy" data-i="policy">{{policy}}</p>
+<p><span data-i="contact">{{contact}}</span> <a href="https://github.com/sidussoftware/versalia/issues">sidussoftware</a></p>
+</details>
 </main>
 <script src="../case.js"></script>
 <script src="../i18n.js"></script>

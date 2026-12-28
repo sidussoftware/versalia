@@ -65,6 +65,10 @@ header div{display:flex;flex-wrap:wrap;gap:12px}
 #bar #copy{background:var(--ink);color:var(--bg)}
 #bar button:disabled{opacity:.4;cursor:default}
 #stats{margin:0 0 0 auto;font-variant-numeric:tabular-nums}
+details{max-width:68ch}
+summary{padding:10px 0;font-weight:600;cursor:pointer}
+#policy{white-space:pre-line;margin-top:0}
+a{color:inherit}
 #msg{min-height:1.55em;margin:12px 0 0}
 @media(max-width:900px){#cases{grid-template-columns:repeat(4,1fr);row-gap:14px}#cases button:last-child{grid-column:span 2}}
 @media(max-width:560px){#cases{grid-template-columns:repeat(2,1fr)}#stats{margin:0;width:100%}}
@@ -117,6 +121,19 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 </div>
 <p id="msg" role="status"></p>
 <p data-i="privacy">El texto se procesa en tu navegador y no se envía a ningún servidor.</p>
+<details>
+<summary data-i="policyTitle">Aviso de privacidad</summary>
+<p id="policy" data-i="policy">Cookies: ninguna. El sitio solo recuerda el tema y el idioma que eliges, en la memoria de tu navegador. Puedes borrarlos en la configuración del navegador.
+
+Datos técnicos: cuando abres una página, el servidor puede registrar la dirección IP, la fecha y la hora, la página solicitada y el tipo de navegador. Solo sirven para hacer funcionar y proteger el sitio, sobre la base de nuestro interés legítimo, y se conservan el tiempo estrictamente necesario.
+
+No usamos estadísticas, publicidad ni elaboración de perfiles.
+
+Tus derechos: puedes solicitar el acceso, la rectificación, la supresión o la limitación de tus datos, oponerte a su uso y presentar una reclamación ante la autoridad de protección de datos.
+
+Última actualización: 28 de diciembre de 2026.</p>
+<p><span data-i="contact">Responsable y contacto:</span> <a href="https://github.com/sidussoftware/versalia/issues">sidussoftware</a></p>
+</details>
 </main>
 <script src="../case.js"></script>
 <script src="../i18n.js"></script>
