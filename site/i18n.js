@@ -1,0 +1,55 @@
+// Conteggi: [singolare, plurale].
+const I18N = {
+  it: {
+    title: 'Cambia maiuscole e minuscole', theme: 'Tema chiaro/scuro', language: 'Lingua', group: 'Formato del testo',
+    sentence: 'Formato frase', lower: 'minuscolo', upper: 'MAIUSCOLO', capitalized: 'Iniziali Maiuscole', titleCase: 'Titolo di un Libro', alternating: 'aLtErNaTo', inverse: 'iNVERSO',
+    input: 'Testo da convertire', placeholder: 'Scrivi o incolla qui il testo',
+    sample: 'questo è un testo di esempio. SOSTITUISCILO con il tuo, poi scegli un formato qui sopra!',
+    copy: 'Copia', undo: 'Annulla', clear: 'Cancella', copied: 'Testo copiato.',
+    copyFailed: 'Copia non riuscita: il testo è selezionato, premi Ctrl+C o Cmd+C.',
+    privacy: 'Il testo viene elaborato nel tuo browser e non viene inviato a nessun server.',
+    chars: ['carattere', 'caratteri'], words: ['parola', 'parole'], sentences: ['frase', 'frasi'], lines: ['riga', 'righe'],
+  },
+  en: {
+    title: 'Change text case', theme: 'Light/dark theme', language: 'Language', group: 'Text format',
+    sentence: 'Sentence case', lower: 'lower case', upper: 'UPPER CASE', capitalized: 'Capitalized Case', titleCase: 'Title of a Book', alternating: 'aLtErNaTiNg', inverse: 'iNVERSE',
+    input: 'Text to convert', placeholder: 'Type or paste your text here',
+    sample: 'this is a sample text. REPLACE IT with your own, then choose a format above!',
+    copy: 'Copy', undo: 'Undo', clear: 'Clear', copied: 'Text copied.',
+    copyFailed: 'Could not copy: the text is selected, press Ctrl+C or Cmd+C.',
+    privacy: 'Your text is processed in your browser and is not sent to any server.',
+    chars: ['character', 'characters'], words: ['word', 'words'], sentences: ['sentence', 'sentences'], lines: ['line', 'lines'],
+  },
+  es: {
+    title: 'Cambiar mayúsculas y minúsculas', theme: 'Tema claro/oscuro', language: 'Idioma', group: 'Formato del texto',
+    sentence: 'Tipo oración', lower: 'minúsculas', upper: 'MAYÚSCULAS', capitalized: 'Iniciales Mayúsculas', titleCase: 'Título de un Libro', alternating: 'aLtErNaDo', inverse: 'iNVERSO',
+    input: 'Texto para convertir', placeholder: 'Escribe o pega aquí el texto',
+    sample: 'este es un texto de ejemplo. SUSTITÚYELO por el tuyo y elige un formato arriba.',
+    copy: 'Copiar', undo: 'Deshacer', clear: 'Borrar', copied: 'Texto copiado.',
+    copyFailed: 'No se pudo copiar: el texto está seleccionado, pulsa Ctrl+C o Cmd+C.',
+    privacy: 'El texto se procesa en tu navegador y no se envía a ningún servidor.',
+    chars: ['carácter', 'caracteres'], words: ['palabra', 'palabras'], sentences: ['frase', 'frases'], lines: ['línea', 'líneas'],
+  },
+  fr: {
+    title: 'Changer majuscules et minuscules', theme: 'Thème clair/sombre', language: 'Langue', group: 'Format du texte',
+    sentence: 'Format phrase', lower: 'minuscules', upper: 'MAJUSCULES', capitalized: 'Initiales Majuscules', titleCase: "Titre d'un Livre", alternating: 'aLtErNé', inverse: 'iNVERSÉ',
+    input: 'Texte à convertir', placeholder: 'Saisissez ou collez votre texte ici',
+    sample: 'ceci est un exemple de texte. REMPLACEZ-LE par le vôtre, puis choisissez un format ci-dessus.',
+    copy: 'Copier', undo: 'Annuler', clear: 'Effacer', copied: 'Texte copié.',
+    copyFailed: 'Échec de la copie : le texte est sélectionné, appuyez sur Ctrl+C ou Cmd+C.',
+    privacy: "Le texte est traité dans votre navigateur et n'est envoyé à aucun serveur.",
+    chars: ['caractère', 'caractères'], words: ['mot', 'mots'], sentences: ['phrase', 'phrases'], lines: ['ligne', 'lignes'],
+  },
+  de: {
+    title: 'Groß- und Kleinschreibung ändern', theme: 'Helles/dunkles Design', language: 'Sprache', group: 'Textformat',
+    sentence: 'Satzanfang groß', lower: 'klein', upper: 'GROSS', capitalized: 'Wortanfänge Groß', titleCase: 'Titel eines Buches', alternating: 'aBwEcHsElNd', inverse: 'uMGEKEHRT',
+    input: 'Umzuwandelnder Text', placeholder: 'Text hier eingeben oder einfügen',
+    sample: 'dies ist ein beispieltext. ERSETZE IHN durch deinen eigenen und wähle oben ein format!',
+    copy: 'Kopieren', undo: 'Rückgängig', clear: 'Löschen', copied: 'Text kopiert.',
+    copyFailed: 'Kopieren fehlgeschlagen: Der Text ist markiert, drücke Strg+C oder Cmd+C.',
+    privacy: 'Der Text wird in deinem Browser verarbeitet und an keinen Server gesendet.',
+    chars: ['Zeichen', 'Zeichen'], words: ['Wort', 'Wörter'], sentences: ['Satz', 'Sätze'], lines: ['Zeile', 'Zeilen'],
+  },
+};
+
+if (typeof module !== 'undefined') module.exports = I18N;
