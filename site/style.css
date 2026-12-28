@@ -62,5 +62,5 @@ details{max-width:68ch}
 summary{padding:10px 0;font-weight:600;cursor:pointer}
 #policy{white-space:pre-line;margin-top:0}
 
-@media(max-width:900px){#cases{grid-template-columns:repeat(4,1fr);row-gap:14px}#cases button:last-child{grid-column:span 2}}
-@media(max-width:560px){#cases{grid-template-columns:repeat(2,1fr)}#stats{margin:0;width:100%}}
+@media(max-width:900px){#cases{grid-template-columns:repeat(4,1fr);row-gap:14px}#cases button:last-child{grid-column:span 2}#stats{margin:0;width:100%}}
+@media(max-width:560px){#cases{grid-template-columns:repeat(2,1fr)}}

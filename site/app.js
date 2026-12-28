@@ -1,4 +1,4 @@
-const $ = id => document.getElementById(id), T = $('text'), past = [];
+const $ = id => document.getElementById(id), T = $('text'), past = [], future = [];
 let last = T.value, typing = false;
 let lang = document.documentElement.lang;
 const count = (n, key) => `${n.toLocaleString(lang)} ${I18N[lang][key][new Intl.PluralRules(lang).select(n) === 'one' ? 0 : 1]}`;
@@ -12,16 +12,19 @@ const refresh = () => {
     count(t ? t.split('\n').length : 0, 'lines'),
   ].join(', ');
   $('undo').disabled = !past.length;
+  $('redo').disabled = !future.length;
   last = t;
 };
 // Setting .value clears the native undo, so we keep previous versions ourselves.
-const set = v => { if (v !== T.value) { past.push(T.value); T.value = v; typing = false; } $('msg').textContent = ''; refresh(); };
+const set = v => { if (v !== T.value) { past.push(T.value); future.length = 0; T.value = v; typing = false; } $('msg').textContent = ''; refresh(); };
 
 $('cases').onclick = e => {
   const b = e.target.closest('button');
   if (b) { set(CASES[b.dataset.i](T.value, lang)); press(b); }
 };
-$('undo').onclick = () => { T.value = past.pop(); typing = false; press(); $('msg').textContent = ''; refresh(); };
+const step = (from, to) => { to.push(T.value); T.value = from.pop(); typing = false; press(); $('msg').textContent = ''; refresh(); };
+$('undo').onclick = () => step(past, future);
+$('redo').onclick = () => step(future, past);
 $('clear').onclick = () => { set(''); press(); T.focus(); };
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(T.value); $('msg').textContent = I18N[lang].copied; }
@@ -55,6 +58,7 @@ T.oninput = () => {
   // One undo step for everything typed since the last button press.
   if (!typing) past.push(last);
   typing = true;
+  future.length = 0;
   press(); $('msg').textContent = ''; refresh();
 };
 

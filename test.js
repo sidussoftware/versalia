@@ -25,7 +25,7 @@ const start = performance.now();
 C.sentence('\n'.repeat(1e5) + '. '.repeat(1e5), 'it');
 eq(performance.now() - start < 1000, true, 'sentence case is too slow');
 
-// Runs app.js on a fake page to check undo.
+// Runs app.js on a fake page to check undo and redo.
 const els = {}, el = id => els[id] ??= { value: '', dataset: {}, focus() {} };
 el('text').value = I18N.it.sample;
 require('vm').runInNewContext(require('fs').readFileSync(`${__dirname}/site/app.js`, 'utf8'), {
@@ -40,6 +40,12 @@ type('CIAO a'); type('CIAO a tutti');
 el('clear').onclick();
 undo('CIAO a tutti'); undo('CIAO'); undo('ciao'); undo(I18N.it.sample);
 eq(el('undo').disabled, true);
+const redo = want => { el('redo').onclick(); eq(T.value, want); };
+redo('ciao'); redo('CIAO'); redo('CIAO a tutti'); redo('');
+eq(el('redo').disabled, true);
+undo('CIAO a tutti'); undo('CIAO'); type('CIAO!');
+eq(el('redo').disabled, true, 'new text must drop the redo steps');
+undo('CIAO');
 
 const pages = require('./build.js');
 for (const f in pages) eq(require('fs').readFileSync(`${__dirname}/site/${f}`, 'utf8'), pages[f], `${f} is out of date: run node build.js`);
