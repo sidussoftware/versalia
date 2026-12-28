@@ -47,7 +47,7 @@ sleep 2; curl -I http://$IP_B:8090
 
 It should end with `200 OK`.
 
-The `.env` file stays on B only: git ignores it.
+The `echo` line creates `.env`, which is not in the repository: git ignores it, so your IP stays on B. You can also copy `.env.example` to `.env` and edit it.
 
 Do not remove the IP from `ports` in `compose.yaml`: without it, Docker publishes the port on every interface, and `ufw` usually does not block it.
 
