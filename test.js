@@ -28,9 +28,10 @@ eq(performance.now() - start < 1000, true, 'sentence case is too slow');
 // Runs app.js on a fake page to check undo and redo.
 const els = {}, el = id => els[id] ??= { value: '', dataset: {}, focus() {} };
 el('text').value = I18N.it.sample;
+const doc = { getElementById: el, querySelectorAll: () => [], documentElement: { lang: 'it', dataset: {} } };
 require('vm').runInNewContext(require('fs').readFileSync(`${__dirname}/site/app.js`, 'utf8'), {
   CASES: C, I18N, matchMedia: () => ({}),
-  document: { getElementById: el, querySelectorAll: () => [], documentElement: { lang: 'it', dataset: {} } },
+  document: doc,
 });
 const T = el('text'), type = v => { T.value = v; T.oninput(); };
 const undo = want => { el('undo').onclick(); eq(T.value, want); };
@@ -46,6 +47,14 @@ eq(el('redo').disabled, true);
 undo('CIAO a tutti'); undo('CIAO'); type('CIAO!');
 eq(el('redo').disabled, true, 'new text must drop the redo steps');
 undo('CIAO');
+const press = (key, more) => { let ours = false; doc.onkeydown({ key, ctrlKey: true, preventDefault() { ours = true; }, ...more }); return ours; };
+eq(press('z'), true); eq(T.value, 'ciao');
+eq(press('Z', { shiftKey: true }), true); eq(T.value, 'CIAO');
+press('z'); eq(press('y'), true); eq(T.value, 'CIAO');
+eq(press('z', { ctrlKey: false }), false);
+doc.activeElement = T; type('CIAO b');
+eq(press('z'), false, 'the browser handles undo while typing');
+type('CIAO'); eq(press('z'), true); eq(T.value, 'ciao');
 
 const pages = require('./build.js');
 for (const f in pages) eq(require('fs').readFileSync(`${__dirname}/site/${f}`, 'utf8'), pages[f], `${f} is out of date: run node build.js`);

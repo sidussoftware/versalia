@@ -56,8 +56,8 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 <textarea id="text" aria-label="Texte à convertir" placeholder="Saisissez ou collez votre texte ici" spellcheck="false">ceci est un exemple de texte. REMPLACEZ-LE par le vôtre, puis choisissez un format ci-dessus.</textarea>
 <div id="bar">
 <button id="copy" data-i="copy">Copier</button>
-<button id="undo" data-i="undo" disabled>Annuler</button>
-<button id="redo" data-i="redo" disabled>Rétablir</button>
+<button id="undo" title="Ctrl+Z / ⌘Z" data-i="undo" disabled>Annuler</button>
+<button id="redo" title="Ctrl+Y / ⇧⌘Z" data-i="redo" disabled>Rétablir</button>
 <button id="clear" data-i="clear">Effacer</button>
 <p id="stats"></p>
 </div>

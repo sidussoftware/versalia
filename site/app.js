@@ -25,6 +25,15 @@ $('cases').onclick = e => {
 const step = (from, to) => { to.push(T.value); T.value = from.pop(); typing = false; press(); $('msg').textContent = ''; refresh(); };
 $('undo').onclick = () => step(past, future);
 $('redo').onclick = () => step(future, past);
+document.onkeydown = e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing) return;
+  const key = e.key.toLowerCase(), redo = key === 'z' ? e.shiftKey : key === 'y' && e.ctrlKey;
+  if (key !== 'z' && !redo) return;
+  // While typing, the browser's own undo is better: it goes back a little at a time.
+  if (typing && document.activeElement === T) return;
+  const button = $(redo ? 'redo' : 'undo');
+  if (!button.disabled) { e.preventDefault(); button.onclick(); }
+};
 $('clear').onclick = () => { set(''); press(); T.focus(); };
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(T.value); $('msg').textContent = I18N[lang].copied; }
@@ -59,6 +68,8 @@ T.oninput = () => {
   if (!typing) past.push(last);
   typing = true;
   future.length = 0;
+  // Everything typed was undone or deleted: the next undo is a button press.
+  if (T.value === past.at(-1)) { past.pop(); typing = false; }
   press(); $('msg').textContent = ''; refresh();
 };
 

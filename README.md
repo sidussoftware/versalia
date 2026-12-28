@@ -5,6 +5,7 @@ Converts text to upper case, lower case, sentence case, title case and more, rig
 - Seven formats, with rules for articles, prepositions and apostrophes
 - Italian, English, Spanish, French and German
 - Light and dark theme
+- Undo and redo, also with Ctrl+Z and Ctrl+Y (⌘Z and ⇧⌘Z on a Mac)
 - A separate address for each language, so search engines can list them all
 - No dependencies
 
