@@ -20,7 +20,7 @@ Non usiamo statistiche, pubblicità o profilazione.
 
 I tuoi diritti: puoi chiedere accesso, rettifica, cancellazione o limitazione dei tuoi dati, opporti al loro uso e presentare reclamo all'autorità per la protezione dei dati.
 
-Ultimo aggiornamento: 28 dicembre 2026.`,
+Ultimo aggiornamento: 29 dicembre 2026.`,
     chars: ['carattere', 'caratteri'], words: ['parola', 'parole'], sentences: ['frase', 'frasi'], lines: ['riga', 'righe'],
   },
   en: {
@@ -43,7 +43,7 @@ We do not use analytics, advertising or profiling.
 
 Your rights: you can ask to access, correct, delete or restrict your data, object to its use, and lodge a complaint with your data protection authority.
 
-Last updated: 28 December 2026.`,
+Last updated: 29 December 2026.`,
     chars: ['character', 'characters'], words: ['word', 'words'], sentences: ['sentence', 'sentences'], lines: ['line', 'lines'],
   },
   es: {
@@ -66,7 +66,7 @@ No usamos estadísticas, publicidad ni elaboración de perfiles.
 
 Tus derechos: puedes solicitar el acceso, la rectificación, la supresión o la limitación de tus datos, oponerte a su uso y presentar una reclamación ante la autoridad de protección de datos.
 
-Última actualización: 28 de diciembre de 2026.`,
+Última actualización: 29 de diciembre de 2026.`,
     chars: ['carácter', 'caracteres'], words: ['palabra', 'palabras'], sentences: ['frase', 'frases'], lines: ['línea', 'líneas'],
   },
   fr: {
@@ -89,7 +89,7 @@ Nous n'utilisons ni statistiques, ni publicité, ni profilage.
 
 Vos droits : vous pouvez demander l'accès, la rectification, l'effacement ou la limitation de vos données, vous opposer à leur utilisation et introduire une réclamation auprès de l'autorité de protection des données.
 
-Dernière mise à jour : 28 décembre 2026.`,
+Dernière mise à jour : 29 décembre 2026.`,
     chars: ['caractère', 'caractères'], words: ['mot', 'mots'], sentences: ['phrase', 'phrases'], lines: ['ligne', 'lignes'],
   },
   de: {
@@ -112,7 +112,7 @@ Wir verwenden keine Statistiken, keine Werbung und kein Profiling.
 
 Deine Rechte: Du kannst Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung deiner Daten verlangen, der Verwendung widersprechen und dich bei der Datenschutzbehörde beschweren.
 
-Letzte Aktualisierung: 28. Dezember 2026.`,
+Letzte Aktualisierung: 29. Dezember 2026.`,
     chars: ['Zeichen', 'Zeichen'], words: ['Wort', 'Wörter'], sentences: ['Satz', 'Sätze'], lines: ['Zeile', 'Zeilen'],
   },
 };
