@@ -127,7 +127,24 @@ This replaces sections 2 and "Updating" on a server that already has the `appsvc
 The deploy stays off until the `DEPLOY_HOST` variable exists, so set that one last.
 
 1. **Deploy key:** create one for this project. Add the public key to `jump` on the proxy and to `appsvc` on the server.
-2. **Server:** create `/srv/apps/versalia`, owned by `appsvc`, with `deploy/docker-compose.yml`, the server's usual `deploy.sh` and `deploy/.env.example` saved as `.env`. Set `PRIVATE_IP` and `APP_PORT`; keep the empty `APP_TAG=` line.
+2. **Server:** put three files in `/srv/apps/versalia`: the server's usual `deploy.sh`, `docker-compose.yml` and `.env`. The last two come from the `deploy/` folder, not from the root of the repository:
+
+   ```bash
+   sudo install -d -o appsvc -g appsvc /srv/apps/versalia
+   cd /srv/apps/versalia
+   REPO=https://raw.githubusercontent.com/sidussoftware/versalia/main/deploy
+   sudo curl -fsSLo docker-compose.yml $REPO/docker-compose.yml
+   sudo curl -fsSLo .env $REPO/.env.example
+   sudo chown appsvc:appsvc docker-compose.yml .env
+   ```
+
+   In `.env`, set `PRIVATE_IP` and `APP_PORT`, and keep the empty `APP_TAG=` line. Copy `deploy.sh` here too, owned by `appsvc` and executable. Then check the service name:
+
+   ```bash
+   sudo env APP_TAG=test docker compose config --services
+   ```
+
+   It should print only `app`. There must be no `compose.yaml` in this folder: Docker would use it instead of `docker-compose.yml`.
 3. **Registry:** `appsvc` must be logged in to `ghcr.io` with a token that can read packages.
 4. **GitHub**, *Settings → Secrets and variables → Actions*:
    - secrets `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` (host keys of the proxy and the server)
@@ -147,6 +164,7 @@ Site errors, on B: `sudo docker logs versalia`. Visits are not recorded there: s
 | 502 Bad Gateway | A cannot reach B: check the IP, the port and that the container is running (`sudo docker ps` on B). Do not use `localhost` in NPM. |
 | `cannot assign requested address` | The IP in `.env` is not B's |
 | `port is already allocated` or `address already in use` | The port is taken: choose another, set `VERSALIA_PORT` in `.env`, run `sudo docker compose up -d` and change it in NPM |
+| `no such service: app` (automatic deploy) | `/srv/apps/versalia` has the wrong Compose file, or a `compose.yaml` next to the right one: see step 2 of "Automatic deploy" |
 | Container name already in use | `sudo docker rm -f versalia`, then start again |
 | Certificate not issued | DNS not updated yet, or port 80 not forwarded to A |
 | 403 Forbidden | The files in `/opt/versalia/site` are not readable: `sudo chmod -R a+rX /opt/versalia/site` |
