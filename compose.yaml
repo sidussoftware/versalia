@@ -1,4 +1,4 @@
-# For hosting by hand (DEPLOY.md, section 2). The automatic deploy uses deploy/docker-compose.yml instead.
+# Option A in DEPLOY.md (manual). Option B (automatic) uses deploy/docker-compose.yml instead.
 services:
   versalia:
     image: nginx:alpine

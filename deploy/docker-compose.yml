@@ -1,4 +1,4 @@
-# /srv/apps/versalia/docker-compose.yml on the server, next to deploy.sh and .env. See DEPLOY.md.
+# Option B in DEPLOY.md (automatic): /srv/apps/versalia/docker-compose.yml on the server, next to deploy.sh and .env.
 services:
   # deploy.sh expects this service to be called app
   app:

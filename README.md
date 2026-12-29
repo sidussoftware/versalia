@@ -11,7 +11,7 @@ Converts text to upper case, lower case, sentence case, title case and more, rig
 
 ## Usage
 
-Run `python3 -m http.server -d site` and open <http://localhost:8000>. To host it on a server, see [DEPLOY.md](DEPLOY.md).
+Run `python3 -m http.server -d site` and open <http://localhost:8000>. [DEPLOY.md](DEPLOY.md) explains how to host it on a server, by hand or with automatic deploys from GitHub.
 
 ## Development
 
