@@ -120,6 +120,24 @@ If `nginx.conf` changed, also run `sudo docker compose up -d --force-recreate`.
 cd /opt/versalia && sudo docker compose pull && sudo docker compose up -d
 ```
 
+## Automatic deploy (sidussoftware server)
+
+This replaces sections 2 and "Updating" on a server that already has the `appsvc` user, `deploy.sh` and the SSH jump host. Every push to `main` runs `.github/workflows/deploy.yml`: tests, image on GHCR, then `deploy.sh` over SSH through the proxy. If the new version is not healthy within 180 seconds, `deploy.sh` puts the previous one back.
+
+The deploy stays off until the `DEPLOY_HOST` variable exists, so set that one last.
+
+1. **Deploy key:** create one for this project. Add the public key to `jump` on the proxy and to `appsvc` on the server.
+2. **Server:** create `/srv/apps/versalia`, owned by `appsvc`, with `deploy/docker-compose.yml`, the server's usual `deploy.sh` and `deploy/.env.example` saved as `.env`. Set `PRIVATE_IP` and `APP_PORT`; keep the empty `APP_TAG=` line.
+3. **Registry:** `appsvc` must be logged in to `ghcr.io` with a token that can read packages.
+4. **GitHub**, *Settings → Secrets and variables → Actions*:
+   - secrets `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` (host keys of the proxy and the server)
+   - variables `DEPLOY_JUMP_HOST`, `DEPLOY_SSH_PORT` and, last, `DEPLOY_HOST` (private IP of the server)
+5. **First deploy:** stop the old container if it uses the same port (`sudo docker compose down` in its folder), then *Actions → Deploy → Run workflow*.
+
+To go back to an older version, open its run in *Actions → Deploy* and choose *Re-run all jobs* (possible for 30 days), or run `./deploy.sh <tag>` on the server with a tag from `.deploy-history`.
+
+Changes to `deploy/docker-compose.yml` are not deployed: copy the file to the server by hand.
+
 ## Troubleshooting
 
 Site errors, on B: `sudo docker logs versalia`. Visits are not recorded there: see the access logs in NPM.
