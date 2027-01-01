@@ -22,7 +22,7 @@ const test = base.extend<{ allowedErrors: RegExp[]; problems: void }>({
   ],
 });
 
-const PATHS = ['', 'text-case/'];
+const PATHS = ['', 'text-case/', 'compare-text/'];
 
 const text = (page: Page) => page.locator('#text');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -159,6 +159,18 @@ test('starts with nothing to undo or redo', async ({ page }) => {
   await page.goto('/it/text-case/');
   await expect(button(page, 'Annulla')).toBeDisabled();
   await expect(button(page, 'Ripeti')).toBeDisabled();
+});
+
+test('goes on with the same text after going back to the page', async ({ page }) => {
+  await page.goto('/it/text-case/');
+  await text(page).fill('ciao mondo');
+  await page.getByRole('link', { name: 'Versalia' }).click();
+  await expect(page).toHaveURL('/it/');
+  await page.goBack();
+  await expect(text(page)).toHaveValue('ciao mondo');
+  await expect(page.locator('#stats')).toContainText('2 parole');
+  await button(page, 'MAIUSCOLO').click();
+  await expect(text(page)).toHaveValue('CIAO MONDO');
 });
 
 test('undoes and redoes with the keyboard', async ({ page }) => {
@@ -304,6 +316,118 @@ test.describe('changing language', () => {
       });
     });
   }
+});
+
+test.describe('comparison', () => {
+  const result = (page: Page) => page.locator('#result');
+  const status = (page: Page) => page.getByRole('status');
+  const fill = async (page: Page, before: string, after: string) => {
+    await page.locator('#before').fill(before);
+    await page.locator('#after').fill(after);
+  };
+  const lines = (count: number) => Array.from({ length: count }, (_, i) => `line ${i}`);
+
+  test('shows added and removed lines with the changed words', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await page.getByLabel('Prima').fill('uno\nporta 80');
+    await page.getByLabel('Dopo').fill('uno\nporta 8080\ntre');
+    await expect(status(page)).toHaveText('Righe aggiunte: 2. Righe tolte: 1.');
+    await expect(result(page).locator('.removed')).toContainText('porta 80');
+    await expect(result(page).locator('.added')).toHaveCount(2);
+    await expect(result(page).locator('mark')).toHaveText(['80', '8080']);
+    // The summary stays in sight above a long result.
+    await expect(page.locator('#msg + #result')).toHaveCount(1);
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`the result is accessible (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/it/compare-text/');
+      await fill(page, lines(20).join('\n'), lines(20).with(10, 'line x').join('\n'));
+      await expect(result(page).locator('mark')).toHaveCount(2);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  }
+
+  test('shows nothing while a text is missing', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno', 'due');
+    await expect(result(page)).not.toBeEmpty();
+    await page.locator('#after').fill('');
+    await expect(result(page)).toBeEmpty();
+    await expect(status(page)).toHaveText('');
+  });
+
+  test('says when the texts are the same', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno\ndue', 'uno\ndue');
+    await expect(status(page)).toHaveText('I testi sono uguali.');
+    await expect(result(page)).toBeEmpty();
+  });
+
+  test('says when the texts are too different', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    // Same lines, all in another order.
+    const shuffled = lines(20_011).map((_, i, all) => all[(i * 7919) % all.length]);
+    // Not fill(), which takes half a minute for texts this long.
+    await page.evaluate(
+      ([before, after]) => {
+        document.querySelector<HTMLTextAreaElement>('#before')!.value = before;
+        const box = document.querySelector<HTMLTextAreaElement>('#after')!;
+        box.value = after;
+        box.dispatchEvent(new Event('input'));
+      },
+      [lines(20_011).join('\n'), shuffled.join('\n')],
+    );
+    await expect(status(page)).toHaveText('I testi sono troppo diversi per confrontarli.');
+    await expect(result(page)).toBeEmpty();
+  });
+
+  test('folds unchanged lines and opens them', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, lines(20).join('\n'), lines(20).with(10, 'x').join('\n'));
+    await expect(result(page).locator('.row')).toHaveCount(8);
+    await page.getByText('Mostra 7 righe uguali').click();
+    await expect(result(page).locator('.row')).toHaveCount(15);
+    await expect(result(page).getByText('line 0', { exact: true })).toBeVisible();
+  });
+
+  test('shows pasted HTML as text', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'a', '<img src=x onerror=alert(1)>');
+    await expect(result(page)).toContainText('<img src=x onerror=alert(1)>');
+    await expect(result(page).locator('img')).toHaveCount(0);
+  });
+
+  test('keeps texts and result when changing language', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno', 'due');
+    await expect(status(page)).toHaveText('Righe aggiunte: 1. Righe tolte: 1.');
+    await page.locator('#lang').selectOption('en');
+    await expect(page).toHaveURL('/en/compare-text/');
+    await expect(status(page)).toHaveText('Lines added: 1. Lines removed: 1.');
+    await expect(page.getByLabel('Before')).toHaveValue('uno');
+    await expect(page.getByLabel('After')).toHaveValue('due');
+    await expect(result(page).locator('.added')).toContainText('added');
+  });
+
+  test('keeps texts and result after going back', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno', 'due');
+    await page.getByRole('navigation').getByRole('link', { name: 'Maiuscole e minuscole' }).click();
+    await expect(page).toHaveURL('/it/text-case/');
+    await page.goBack();
+    await expect(page.locator('#before')).toHaveValue('uno');
+    await expect(status(page)).toHaveText('Righe aggiunte: 1. Righe tolte: 1.');
+  });
+
+  test('fits a phone, also with very long words', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/it/compare-text/');
+    await fill(page, 'a'.repeat(500), 'b'.repeat(500));
+    await expect(result(page).locator('.row')).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
 });
 
 test('works when the browser blocks the storage', async ({ page }) => {

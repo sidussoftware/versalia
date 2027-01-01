@@ -1,5 +1,10 @@
+import CompareText from './compare-text/CompareText.astro';
+import { COMPARE_TEXT } from './compare-text/texts';
 import TextCase from './text-case/TextCase.astro';
 import { TEXT_CASE } from './text-case/texts';
 
 /** A tool added here gets its pages, its menu entry and its place in the list. */
-export const TOOLS = [{ path: 'text-case', texts: TEXT_CASE, Screen: TextCase }];
+export const TOOLS = [
+  { path: 'text-case', texts: TEXT_CASE, Screen: TextCase },
+  { path: 'compare-text', texts: COMPARE_TEXT, Screen: CompareText },
+];
