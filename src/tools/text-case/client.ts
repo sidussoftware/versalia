@@ -1,6 +1,7 @@
 import { createEditor } from '../../shared/editor';
+import { onLanguageChange } from '../../shared/language';
 import type { Lang } from '../../shared/languages';
-import { pageTexts } from '../../shared/page-texts';
+import { pageTexts, type CommonTexts } from '../../shared/page-texts';
 import { convert, type CaseId } from './logic';
 import type { TextCaseTexts } from './texts';
 
@@ -41,3 +42,18 @@ cases.onclick = (e) => {
 };
 
 showCounts(editor.text);
+
+// The text in the page is the sample, in the page's language.
+const box = document.querySelector<HTMLTextAreaElement>('#text')!;
+let sample = box.defaultValue;
+onLanguageChange({
+  done() {
+    editor.message('');
+    if (editor.text === sample) editor.replace(box.defaultValue);
+    sample = box.defaultValue;
+    showCounts(editor.text);
+  },
+  failed() {
+    editor.message(pageTexts<CommonTexts>().languageFailed);
+  },
+});

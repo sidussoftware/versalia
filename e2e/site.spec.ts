@@ -166,6 +166,114 @@ test('counts characters, words, sentences and lines', async ({ page }) => {
   await expect(page.locator('#stats')).toHaveText('1 carattere, 1 parola, 0 frasi, 1 riga');
 });
 
+test.describe('changing language', () => {
+  const language = (page: Page) => page.locator('#lang');
+
+  test('keeps text and undo, without loading a new page', async ({ page }) => {
+    await page.goto('/it/');
+    await page.evaluate(() => Object.assign(window, { samePage: true }));
+    await text(page).fill('ciao mondo');
+    await button(page, 'MAIUSCOLO').click();
+    await language(page).selectOption('fr');
+
+    await expect(page).toHaveURL('/fr/');
+    await expect(page).toHaveTitle('Versalia: Changer majuscules et minuscules');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /Convertissez/);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/fr\/$/);
+    await expect(text(page)).toHaveAttribute('placeholder', 'Saisissez ou collez votre texte ici');
+    await expect(page.locator('#stats')).toHaveText('10 caractères, 2 mots, 1 phrase, 1 ligne');
+    await expect(text(page)).toHaveValue('CIAO MONDO');
+    await button(page, 'Annuler').click();
+    await expect(text(page)).toHaveValue('ciao mondo');
+    await button(page, 'Copier').click();
+    await expect(page.getByRole('status')).not.toHaveText('');
+    await expect(page.getByRole('status')).not.toContainText('Copia');
+    expect(await page.evaluate(() => 'samePage' in window)).toBe(true);
+
+    await page.goto('/');
+    await expect(page).toHaveURL('/fr/');
+  });
+
+  test('translates the sample only if it is untouched', async ({ page }) => {
+    await page.goto('/it/');
+    await language(page).selectOption('en');
+    await expect(text(page)).toHaveValue(/^this is a sample text/);
+    await expect(button(page, 'Undo')).toBeDisabled();
+    await text(page).fill('mine');
+    await language(page).selectOption('de');
+    await expect(page).toHaveURL('/de/');
+    await expect(text(page)).toHaveValue('mine');
+    await button(page, 'Rückgängig').click();
+    await expect(text(page)).toHaveValue(/^this is a sample text/);
+  });
+
+  test('ends with the last of two quick changes', async ({ page }) => {
+    await page.goto('/it/');
+    let answerEnglish = () => {};
+    await page.route('**/en/', async (route) => {
+      await new Promise<void>((resolve) => (answerEnglish = resolve));
+      await route.continue();
+    });
+    const late = page.waitForRequest('**/en/');
+    await language(page).selectOption('en');
+    await late;
+    await language(page).selectOption('fr');
+    await expect(page).toHaveURL('/fr/');
+    const answered = page.waitForResponse('**/en/');
+    answerEnglish();
+    await (await answered).finished();
+    await expect(language(page)).toHaveValue('fr');
+    await expect(page).toHaveURL('/fr/');
+    await expect(button(page, 'Annuler')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('fr');
+  });
+
+  for (const [name, answer] of [
+    ['cannot be fetched', undefined],
+    ['answers with an error', { status: 500, body: 'error' }],
+    ['has a different structure', { body: '<html lang="en"><title data-t>Newer page</title></html>' }],
+  ] as const) {
+    test.describe(`when the page ${name}`, () => {
+      test.use({ allowedErrors: [/Failed to load resource/] });
+
+      test('changes nothing and says so', async ({ page }) => {
+        await page.goto('/it/');
+        await page.route('**/en/', (route) => (answer ? route.fulfill(answer) : route.abort()));
+        await text(page).fill('ciao');
+        await language(page).selectOption('en');
+        await expect(page.getByRole('status')).toHaveText(
+          'Cambio lingua non riuscito: controlla la connessione e riprova.',
+        );
+        await expect(text(page)).toHaveValue('ciao');
+        await expect(language(page)).toHaveValue('it');
+        await expect(page).toHaveURL('/it/');
+        await expect(page).toHaveTitle('Versalia: Cambia maiuscole e minuscole');
+        expect(await page.evaluate(() => localStorage.length)).toBe(0);
+      });
+    });
+  }
+});
+
+test('works when the browser blocks the storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('blocked');
+      },
+    });
+  });
+  await page.goto('/');
+  await expect(page).toHaveURL('/it/');
+  await page.getByRole('switch').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#lang').selectOption('en');
+  await expect(page).toHaveURL('/en/');
+  await text(page).fill('ok');
+  await button(page, 'UPPER CASE').click();
+  await expect(text(page)).toHaveValue('OK');
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

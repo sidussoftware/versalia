@@ -1,0 +1,54 @@
+import type { Lang } from './languages';
+
+const ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'href', 'content'];
+const translated = (page: Document) => [...page.querySelectorAll('[data-t]')];
+const shape = (elements: Element[]) => elements.map((e) => e.tagName + e.id).join();
+
+/**
+ * Changes language without loading a new page, which would lose the text and its history:
+ * fetches the same page in the new language and copies what is marked with data-t.
+ */
+export function onLanguageChange({ done, failed }: { done(): void; failed(): void }) {
+  const root = document.documentElement;
+  const select = document.querySelector<HTMLSelectElement>('#lang')!;
+  let latest = 0;
+
+  // Some browsers restore the previous choice when the page is reloaded.
+  select.value = root.lang;
+
+  select.onchange = async () => {
+    const lang = select.value as Lang;
+    const turn = ++latest;
+    const path = location.pathname.replace(/^\/[^/]+/, `/${lang}`);
+    try {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`${path}: ${response.status}`);
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (turn !== latest) return;
+      const from = translated(page);
+      const to = translated(document);
+      // The site was updated while this page was open: do not mix the two versions.
+      if (shape(from) !== shape(to)) throw new Error(`${path}: different page`);
+      to.forEach((element, i) => {
+        if (!element.childElementCount) element.textContent = from[i].textContent;
+        for (const name of ATTRIBUTES) {
+          const value = from[i].getAttribute(name);
+          if (value !== null) element.setAttribute(name, value);
+        }
+      });
+    } catch {
+      if (turn !== latest) return;
+      select.value = root.lang;
+      failed();
+      return;
+    }
+    root.lang = lang;
+    history.replaceState(null, '', path);
+    try {
+      localStorage.setItem('lang', lang);
+    } catch {
+      // Storage is blocked: the choice stays in the address only.
+    }
+    done();
+  };
+}
