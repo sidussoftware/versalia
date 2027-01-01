@@ -1,0 +1,94 @@
+---
+import { LANG_NAMES, LANGS, type Lang } from './languages';
+import './style.css';
+import { SHARED } from './texts';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Address after the language: '' or 'json/'. */
+  path: string;
+  /** Texts that the page's scripts read with pageTexts(). */
+  scriptTexts: object;
+}
+
+// data-t marks what changes with the language: shared/language.ts copies it from the translated page.
+const { lang, title, description, path, scriptTexts } = Astro.props;
+const t = SHARED[lang];
+const { copied, copyFailed, languageFailed } = t;
+const json = JSON.stringify({ copied, copyFailed, languageFailed, ...scriptTexts }).replaceAll('<', '\\u003c');
+// nginx.conf replaces SITE_HOST with the real domain: search engines need full addresses.
+const url = (l: string) => `https://SITE_HOST/${l}/${path}`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <title data-t>Versalia: {title}</title>
+    <meta name="description" content={description} data-t />
+    <link rel="canonical" href={url(lang)} data-t />
+    <link rel="alternate" hreflang="x-default" href="https://SITE_HOST/" />
+    {LANGS.map((l) => (
+      <link rel="alternate" hreflang={l} href={url(l)} />
+    ))}
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="/icon.svg" />
+    <script is:inline>
+      // In the head, so the page does not flash the wrong theme.
+      try {
+        const t = localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <script type="application/json" id="texts" is:inline set:html={json} data-t />
+  </head>
+  <body>
+    <main>
+      <header>
+        <hgroup>
+          <h1>Versalia</h1>
+          <p data-t>{title}</p>
+        </hgroup>
+        <div>
+          <span class="lang">
+            <select id="lang" aria-label={t.language} data-t>
+              {LANGS.map((l) => (
+                <option value={l} lang={l} selected={l === lang}>
+                  {LANG_NAMES[l]}
+                </option>
+              ))}
+            </select>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </span>
+          <span class="switch">
+            <input type="checkbox" role="switch" id="theme" aria-label={t.theme} title={t.theme} data-t />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path>
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+        </div>
+      </header>
+      <slot />
+      <p data-t>{t.privacy}</p>
+      <details>
+        <summary data-t>{t.policyTitle}</summary>
+        <p id="policy" data-t>
+          {t.policy}
+        </p>
+        <p>
+          <span data-t>{t.contact}</span> sidussoftware,{' '}
+          <a href="mailto:info@sidussoftware.ch">info@sidussoftware.ch</a>
+        </p>
+      </details>
+    </main>
+    <script src="./theme.ts"></script>
+  </body>
+</html>

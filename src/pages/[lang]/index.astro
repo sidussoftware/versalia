@@ -1,0 +1,10 @@
+---
+import { LANGS } from '../../shared/languages';
+import TextCase from '../../tools/text-case/TextCase.astro';
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+
+const { lang } = Astro.props;
+---
+
+<TextCase {lang} />
