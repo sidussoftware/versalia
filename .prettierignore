@@ -4,4 +4,3 @@ dist
 docs
 *.md
 package-lock.json
-deploy

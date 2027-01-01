@@ -1,12 +1,10 @@
-# Option A in DEPLOY.md (manual). Option B (automatic) uses deploy/docker-compose.yml instead.
 services:
   versalia:
-    image: nginx:alpine
-    container_name: versalia
+    image: ghcr.io/sidussoftware/versalia:${VERSALIA_TAG:-latest}
     restart: unless-stopped
     ports:
       # Without the IP, Docker would publish the port on every interface.
       - '${VERSALIA_IP:?set VERSALIA_IP in the .env file}:${VERSALIA_PORT:-8090}:80'
-    volumes:
-      - ./site:/usr/share/nginx/html:ro
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    logging:
+      driver: json-file
+      options: { max-size: '10m', max-file: '5' }

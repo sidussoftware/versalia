@@ -7,28 +7,49 @@ Converts text to upper case, lower case, sentence case, title case and more, rig
 - Light and dark theme
 - Undo and redo, also with Ctrl+Z and Ctrl+Y (⌘Z and ⇧⌘Z on a Mac)
 - A separate address for each language, so search engines can list them all
-- No dependencies
+- No cookies, no analytics, nothing loaded from other sites
 
-## Usage
+## Run it
 
-Run `python3 -m http.server -d site` and open <http://localhost:8000>. [DEPLOY.md](DEPLOY.md) explains how to host it on a server, by hand or with automatic deploys from GitHub.
+The site is one Docker image. To try it on <http://localhost:8090>:
+
+```bash
+docker run --rm -p 127.0.0.1:8090:80 ghcr.io/sidussoftware/versalia
+```
+
+[DEPLOY.md](DEPLOY.md) explains how to host it on a server.
 
 ## Development
 
-- `site/case.js`: conversions, and the words that stay lower case in titles
-- `site/i18n.js`: interface translations
-- `site/app.js`, `site/style.css`: behavior and look
-- `src/`: page templates
-- `node build.js`: writes the pages in `site/` from the templates and translations
-- `node test.js`: tests
+It is an [Astro](https://astro.build) site in TypeScript. It needs the Node version in `.nvmrc`.
 
-Do not edit the `index.html` files in `site/`: change `src/`, run `node build.js` and commit the result.
+| Command | What it does |
+|---|---|
+| `npm ci` | Installs the tools |
+| `npm run dev` | Serves the site at <http://localhost:4321> while you edit |
+| `npm run lint`, `npm run typecheck`, `npm test` | Check style, types and logic |
+| `npm run e2e` | Tests the image in a browser: see below |
 
-To add a language, add a block to `i18n.js` and a line to `SMALL` in `case.js`, then run `node build.js`.
+The browser tests visit the real image, security policy included:
+
+```bash
+docker build -t versalia . && docker run -d --rm --name versalia-test -p 127.0.0.1:8099:80 versalia
+```
+
+```bash
+npx playwright install chromium && npm run e2e
+```
+
+- `src/tools/<tool>/`: one folder for each tool, with its rules, texts, screen and tests
+- `src/shared/`: page frame, look, theme, language, text box with undo
+- `src/pages/`: the addresses of the site
+- `e2e/`: browser tests
+
+To add a language, add it to `src/shared/languages.ts`: `npm run typecheck` then lists every text that is missing.
 
 ## Privacy notice
 
-The notice at the bottom of each page names sidussoftware. If you host your own copy, change the contact in `src/index.html` and check that the text in `site/i18n.js` matches your server.
+The notice at the bottom of each page names sidussoftware. If you host your own copy, change the contact in `src/shared/Page.astro`, check that the text in `src/shared/texts.ts` matches your server, and build your own image with `docker build`.
 
 ## Known limits
 
@@ -36,4 +57,4 @@ Sentence case and title case do not recognize proper nouns, acronyms or German n
 
 ## License
 
-[MIT](LICENSE), except for the [Figtree](https://github.com/erikdkennedy/figtree) font in `site/fonts`, which is under the SIL Open Font License 1.1 (`site/fonts/OFL.txt`).
+[MIT](LICENSE), except for the [Figtree](https://github.com/erikdkennedy/figtree) font in `public/fonts`, which is under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`).
