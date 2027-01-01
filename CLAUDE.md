@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Versalia is a static, dependency-free site that converts text case in the browser, in five languages. There is no `package.json`, bundler or linter; Node is used only for the build and the tests.
 
+It follows the shared standards in <https://github.com/sidussoftware/project-standards>, except where this file says otherwise; the Java, database and React parts do not apply.
+
 ## Commands
 
 - `node build.js`: regenerate the pages in `site/` from `src/` and `site/i18n.js`
@@ -32,6 +34,7 @@ Never edit `site/**/index.html` by hand. They are generated but committed, becau
 ## Serving and deploy
 
 - `SITE_HOST` in the generated pages is a literal that nginx replaces with the visited domain (`sub_filter` in `nginx.conf`). Do not hardcode a domain.
+- The Content-Security-Policy in `nginx.conf` allows inline scripts and styles only by hash. After changing one in `src/`, `test.js` fails and prints the new hash.
 - Fonts are cached for 30 days: rename a font file if its content changes.
 - The two Compose files are separate setups: the root `compose.yaml` mounts `site/` into stock nginx for self-hosting, while `deploy/docker-compose.yml` runs the GHCR image on the sidussoftware server.
 - Every push to `main` runs the tests and then, if the `DEPLOY_HOST` repository variable is set, deploys to production (`.github/workflows/deploy.yml`).
