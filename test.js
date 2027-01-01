@@ -64,4 +64,10 @@ type('CIAO'); eq(press('z'), true); eq(T.value, 'ciao');
 
 const pages = require('./build.js');
 for (const f in pages) eq(require('fs').readFileSync(`${__dirname}/site/${f}`, 'utf8'), pages[f], `${f} is out of date: run node build.js`);
+// The security policy in nginx.conf blocks any inline script or style whose hash it does not list.
+const conf = require('fs').readFileSync(`${__dirname}/nginx.conf`, 'utf8');
+for (const f in pages) for (const [, tag, code] of pages[f].matchAll(/<(script|style)>(.*?)<\/\1>/gs)) {
+  const hash = `'sha256-${require('crypto').createHash('sha256').update(code).digest('base64')}'`;
+  eq(conf.match(`${tag}-src [^;]*`)?.[0].includes(hash) ?? false, true, `${f}: add ${hash} to ${tag}-src in nginx.conf`);
+}
 console.log('ok');

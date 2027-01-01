@@ -99,6 +99,12 @@ Every push to `main` runs `.github/workflows/deploy.yml`: tests, image on GHCR, 
 
 This needs a server that already has the `appsvc` user, `deploy.sh` and the SSH jump host. They are not in this repository.
 
+Docker on that server is rootless and belongs to `appsvc`, so `sudo docker` does not see the site. For the steps marked "as `appsvc`", first open a shell as that user (`exit` closes it):
+
+```bash
+sudo machinectl shell appsvc@
+```
+
 ### Install
 
 1. **Deploy key:** create a key without a passphrase for this project. Add the public key to the `jump` user on A and to `appsvc` on B.
@@ -122,10 +128,10 @@ This needs a server that already has the `appsvc` user, `deploy.sh` and the SSH 
 
    It should print only `app`. There must be no `compose.yaml` in this folder: Docker would use it instead of `docker-compose.yml`.
 
-3. **Registry:** if the image is not public, `appsvc` must be logged in to `ghcr.io` with a token that has the `read:packages` permission:
+3. **Registry:** if the image is not public, `appsvc` must be logged in to `ghcr.io` with a token that has the `read:packages` permission. As `appsvc`:
 
    ```bash
-   sudo -iu appsvc docker login ghcr.io -u YOUR_GITHUB_USER
+   docker login ghcr.io -u YOUR_GITHUB_USER
    ```
 
 4. **Old container:** if option A was running on the same port, stop it with `cd /opt/versalia && sudo docker compose down`. The site is offline until the first deploy ends.
@@ -159,14 +165,14 @@ Changes to `deploy/docker-compose.yml` are not deployed: copy the file to B by h
 
 ### Go back to an older version
 
-Open its run in *Actions → Deploy* and choose *Re-run all jobs* (possible for 30 days), or run `./deploy.sh <tag>` on B with a tag from `.deploy-history`.
+Open its run in *Actions → Deploy* and choose *Re-run all jobs* (possible for 30 days), or, on B as `appsvc`, run `/srv/apps/versalia/deploy.sh <tag>` with a tag from `/srv/apps/versalia/.deploy-history`.
 
 ### Remove
 
-Delete the `DEPLOY_HOST` variable on GitHub, or the next push will start the site again. Delete the proxy host in NPM, then on B:
+Delete the `DEPLOY_HOST` variable on GitHub, or the next push will start the site again. Delete the proxy host in NPM, then on B, as `appsvc`:
 
 ```bash
-cd /srv/apps/versalia && sudo docker compose down
+cd /srv/apps/versalia && docker compose down
 ```
 
 ## Connect the domain
@@ -228,13 +234,13 @@ To get listed sooner, add the site to [Google Search Console](https://search.goo
 
 ## Troubleshooting
 
-Site errors, on B: `sudo docker logs versalia` (option A) or `sudo docker logs versalia-app-1` (option B). Visits are not recorded there: see the access logs in NPM.
+Site errors, on B: `sudo docker logs versalia` (option A) or, as `appsvc`, `docker logs versalia-app-1` (option B). Visits are not recorded there: see the access logs in NPM.
 
 ### Both options
 
 | Problem | Likely cause |
 |---|---|
-| 502 Bad Gateway | A cannot reach B: check the IP, the port and that the container is running (`sudo docker ps` on B). Do not use `localhost` in NPM. |
+| 502 Bad Gateway | A cannot reach B: check the IP, the port and that the container is running (on B, `sudo docker ps` for option A, `docker ps` as `appsvc` for option B). Do not use `localhost` in NPM. |
 | `cannot assign requested address` | The IP in `.env` is not B's |
 | `port is already allocated` or `address already in use` | The port is taken: choose another in `.env` (`VERSALIA_PORT` for option A, `APP_PORT` for option B), start the site again and change the port in NPM |
 | Certificate not issued | DNS not updated yet, or port 80 not forwarded to A |
