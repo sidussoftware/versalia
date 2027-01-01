@@ -1,11 +1,14 @@
 # Versalia
 
-Converts text to upper case, lower case, sentence case, title case and more, right in the browser: your text is never sent to a server.
+Text tools that run right in the browser: your text is never sent to a server.
 
-- Seven formats, with rules for articles, prepositions and apostrophes
+- **Text case** (`/en/text-case/`): upper case, lower case, sentence case, title case and more, with rules for articles, prepositions and apostrophes, and with undo and redo
+- **Compare texts** (`/en/compare-text/`): the differences between two texts, line by line and word by word
+
+On every page:
+
 - Italian, English, Spanish, French and German
 - Light and dark theme
-- Undo and redo, also with Ctrl+Z and Ctrl+Y (⌘Z and ⇧⌘Z on a Mac)
 - A separate address for each language, so search engines can list them all
 - No cookies, no analytics, nothing loaded from other sites
 
@@ -45,6 +48,8 @@ npx playwright install chromium && npm run e2e
 - `src/pages/`: the addresses of the site
 - `e2e/`: browser tests
 
+To add a tool, create its folder and add it to `src/tools/index.ts`, which makes its pages, its menu entry and its place in the list.
+
 To add a language, add it to `src/shared/languages.ts`: `npm run typecheck` then lists every text that is missing.
 
 ## Privacy notice
@@ -57,4 +62,4 @@ Sentence case and title case do not recognize proper nouns, acronyms or German n
 
 ## License
 
-[MIT](LICENSE), except for the [Figtree](https://github.com/erikdkennedy/figtree) font in `public/fonts`, which is under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`).
+[MIT](LICENSE), except for the [Figtree](https://github.com/erikdkennedy/figtree) font in `public/fonts`, which is under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`), and the [diff](https://github.com/kpdecker/jsdiff) library, which is under the BSD 3-Clause License (`public/licenses/diff.txt`).
