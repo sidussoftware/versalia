@@ -5,6 +5,7 @@ import type { CaseId } from './logic';
 export type Count = [one: string, other: string];
 
 export interface TextCaseTexts {
+  name: string;
   title: string;
   description: string;
   group: string;
@@ -12,14 +13,13 @@ export interface TextCaseTexts {
   placeholder: string;
   sample: string;
   cases: Record<CaseId, string>;
-  chars: Count;
-  words: Count;
-  sentences: Count;
-  lines: Count;
+  /** Read by the browser script. */
+  script: Record<'chars' | 'words' | 'sentences' | 'lines', Count>;
 }
 
 export const TEXT_CASE: Record<Lang, TextCaseTexts> = {
   it: {
+    name: 'Maiuscole e minuscole',
     title: 'Cambia maiuscole e minuscole',
     description:
       'Converti online un testo in maiuscolo, minuscolo, formato frase, titolo e altro. Gratis, e il testo resta nel tuo browser.',
@@ -36,12 +36,15 @@ export const TEXT_CASE: Record<Lang, TextCaseTexts> = {
       alternating: 'aLtErNaTo',
       inverse: 'iNVERSO',
     },
-    chars: ['carattere', 'caratteri'],
-    words: ['parola', 'parole'],
-    sentences: ['frase', 'frasi'],
-    lines: ['riga', 'righe'],
+    script: {
+      chars: ['carattere', 'caratteri'],
+      words: ['parola', 'parole'],
+      sentences: ['frase', 'frasi'],
+      lines: ['riga', 'righe'],
+    },
   },
   en: {
+    name: 'Text case',
     title: 'Change text case',
     description:
       'Convert text online to upper case, lower case, sentence case, title case and more. Free, and your text stays in your browser.',
@@ -58,12 +61,15 @@ export const TEXT_CASE: Record<Lang, TextCaseTexts> = {
       alternating: 'aLtErNaTiNg',
       inverse: 'iNVERSE',
     },
-    chars: ['character', 'characters'],
-    words: ['word', 'words'],
-    sentences: ['sentence', 'sentences'],
-    lines: ['line', 'lines'],
+    script: {
+      chars: ['character', 'characters'],
+      words: ['word', 'words'],
+      sentences: ['sentence', 'sentences'],
+      lines: ['line', 'lines'],
+    },
   },
   es: {
+    name: 'Mayúsculas y minúsculas',
     title: 'Cambiar mayúsculas y minúsculas',
     description:
       'Convierte texto en línea a mayúsculas, minúsculas, tipo oración, título y más. Gratis, y el texto no sale de tu navegador.',
@@ -80,12 +86,15 @@ export const TEXT_CASE: Record<Lang, TextCaseTexts> = {
       alternating: 'aLtErNaDo',
       inverse: 'iNVERSO',
     },
-    chars: ['carácter', 'caracteres'],
-    words: ['palabra', 'palabras'],
-    sentences: ['frase', 'frases'],
-    lines: ['línea', 'líneas'],
+    script: {
+      chars: ['carácter', 'caracteres'],
+      words: ['palabra', 'palabras'],
+      sentences: ['frase', 'frases'],
+      lines: ['línea', 'líneas'],
+    },
   },
   fr: {
+    name: 'Majuscules et minuscules',
     title: 'Changer majuscules et minuscules',
     description:
       'Convertissez un texte en ligne en majuscules, minuscules, format phrase, titre et plus. Gratuit, et le texte reste dans votre navigateur.',
@@ -102,12 +111,15 @@ export const TEXT_CASE: Record<Lang, TextCaseTexts> = {
       alternating: 'aLtErNé',
       inverse: 'iNVERSÉ',
     },
-    chars: ['caractère', 'caractères'],
-    words: ['mot', 'mots'],
-    sentences: ['phrase', 'phrases'],
-    lines: ['ligne', 'lignes'],
+    script: {
+      chars: ['caractère', 'caractères'],
+      words: ['mot', 'mots'],
+      sentences: ['phrase', 'phrases'],
+      lines: ['ligne', 'lignes'],
+    },
   },
   de: {
+    name: 'Groß- und Kleinschreibung',
     title: 'Groß- und Kleinschreibung ändern',
     description:
       'Text online in Großbuchstaben, Kleinbuchstaben, Satz- oder Titelschreibweise umwandeln. Kostenlos, und der Text bleibt in deinem Browser.',
@@ -124,9 +136,11 @@ export const TEXT_CASE: Record<Lang, TextCaseTexts> = {
       alternating: 'aBwEcHsElNd',
       inverse: 'uMGEKEHRT',
     },
-    chars: ['Zeichen', 'Zeichen'],
-    words: ['Wort', 'Wörter'],
-    sentences: ['Satz', 'Sätze'],
-    lines: ['Zeile', 'Zeilen'],
+    script: {
+      chars: ['Zeichen', 'Zeichen'],
+      words: ['Wort', 'Wörter'],
+      sentences: ['Satz', 'Sätze'],
+      lines: ['Zeile', 'Zeilen'],
+    },
   },
 };

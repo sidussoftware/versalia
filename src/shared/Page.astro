@@ -2,15 +2,16 @@
 import { LANG_NAMES, LANGS, type Lang } from './languages';
 import './style.css';
 import { SHARED } from './texts';
+import { TOOLS } from '../tools';
 
 interface Props {
   lang: Lang;
   title: string;
   description: string;
-  /** Address after the language: '' or 'json/'. */
+  /** Address after the language: '' or 'text-case/'. */
   path: string;
   /** Texts that the page's scripts read with pageTexts(). */
-  scriptTexts: object;
+  scriptTexts?: object;
 }
 
 // data-t marks what changes with the language: shared/language.ts copies it from the translated page.
@@ -48,8 +49,12 @@ const url = (l: string) => `https://SITE_HOST/${l}/${path}`;
     <main>
       <header>
         <hgroup>
-          <h1>Versalia</h1>
-          <p data-t>{title}</p>
+          <p>
+            <a href={`/${lang}/`} data-t>
+              Versalia
+            </a>
+          </p>
+          <h1 data-t>{title}</h1>
         </hgroup>
         <div>
           <span class="lang">
@@ -76,7 +81,15 @@ const url = (l: string) => `https://SITE_HOST/${l}/${path}`;
           </span>
         </div>
       </header>
+      <nav aria-label={t.menu} data-t>
+        {TOOLS.map((tool) => (
+          <a href={`/${lang}/${tool.path}/`} aria-current={path === `${tool.path}/` ? 'page' : undefined} data-t>
+            {tool.texts[lang].name}
+          </a>
+        ))}
+      </nav>
       <slot />
+      <p id="msg" role="status"></p>
       <p data-t>{t.privacy}</p>
       <details>
         <summary data-t>{t.policyTitle}</summary>
@@ -89,6 +102,7 @@ const url = (l: string) => `https://SITE_HOST/${l}/${path}`;
         </p>
       </details>
     </main>
+    <script src="./language.ts"></script>
     <script src="./theme.ts"></script>
   </body>
 </html>

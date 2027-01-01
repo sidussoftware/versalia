@@ -1,10 +1,24 @@
 ---
 import { LANGS } from '../../shared/languages';
-import TextCase from '../../tools/text-case/TextCase.astro';
+import Page from '../../shared/Page.astro';
+import { SHARED } from '../../shared/texts';
+import { TOOLS } from '../../tools';
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
 
 const { lang } = Astro.props;
+const { listTitle, listDescription } = SHARED[lang];
 ---
 
-<TextCase {lang} />
+<Page {lang} title={listTitle} description={listDescription} path="">
+  <ul id="tools">
+    {TOOLS.map(({ path, texts }) => (
+      <li>
+        <a href={`/${lang}/${path}/`} data-t>
+          {texts[lang].name}
+        </a>
+        <p data-t>{texts[lang].description}</p>
+      </li>
+    ))}
+  </ul>
+</Page>

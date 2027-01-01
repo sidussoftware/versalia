@@ -1,11 +1,10 @@
 import { createEditor } from '../../shared/editor';
-import { onLanguageChange } from '../../shared/language';
 import type { Lang } from '../../shared/languages';
-import { pageTexts, type CommonTexts } from '../../shared/page-texts';
+import { pageTexts } from '../../shared/page-texts';
 import { convert, type CaseId } from './logic';
 import type { TextCaseTexts } from './texts';
 
-type Counts = Pick<TextCaseTexts, 'chars' | 'words' | 'sentences' | 'lines'>;
+type Counts = TextCaseTexts['script'];
 
 const pageLang = () => document.documentElement.lang as Lang;
 const cases = document.getElementById('cases')!;
@@ -44,14 +43,8 @@ cases.onclick = (e) => {
 // The text in the page is the sample, in the page's language.
 const box = document.querySelector<HTMLTextAreaElement>('#text')!;
 let sample = box.defaultValue;
-onLanguageChange({
-  done() {
-    editor.message('');
-    if (editor.text === sample) editor.replace(box.defaultValue);
-    sample = box.defaultValue;
-    showCounts(editor.text);
-  },
-  failed() {
-    editor.message(pageTexts<CommonTexts>().languageFailed);
-  },
+document.addEventListener('translated', () => {
+  if (editor.text === sample) editor.replace(box.defaultValue);
+  sample = box.defaultValue;
+  showCounts(editor.text);
 });

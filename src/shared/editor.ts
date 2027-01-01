@@ -60,6 +60,12 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
 
   // Firefox restores the state of the buttons when the page is reloaded.
   refresh();
+  // A browser that goes back to this page restores the text just before this event, without an input event.
+  window.addEventListener('pageshow', () => {
+    if (box.value === history.value) return;
+    history.replace(box.value);
+    refresh();
+  });
 
   return {
     get text() {

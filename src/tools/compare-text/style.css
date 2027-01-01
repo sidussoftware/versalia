@@ -1,0 +1,93 @@
+#boxes {
+  display: grid;
+  gap: 20px;
+}
+#boxes label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+#boxes textarea,
+#result .row {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+}
+#boxes textarea {
+  height: max(200px, 34vh);
+}
+@media (min-width: 900px) {
+  #boxes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+#result {
+  --removed: light-dark(#fdeae8, #3a1718);
+  --added: light-dark(#e3f6e6, #12301b);
+}
+#result:not(:empty) {
+  margin-top: 20px;
+  padding: 12px 0;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  overflow: hidden;
+}
+#result ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#result .row {
+  display: grid;
+  --number: calc((var(--digits) + 2) * 1ch);
+  grid-template-columns: var(--number) var(--number) 3ch 1fr;
+  padding-right: 16px;
+}
+#result .number,
+#result .sign {
+  text-align: right;
+  user-select: none;
+}
+#result .sign {
+  text-align: center;
+  font-weight: 700;
+}
+#result .line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#result .removed {
+  background: var(--removed);
+}
+#result .added {
+  background: var(--added);
+}
+#result mark {
+  border-radius: 3px;
+  color: inherit;
+}
+#result .removed mark {
+  background: light-dark(#f9b4ae, #86302c);
+}
+#result .added mark {
+  background: light-dark(#98dca5, #1f6b36);
+}
+#result details {
+  max-width: none;
+}
+#result summary {
+  padding: 10px 20px;
+}
+#result .spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 560px) {
+  #result .row {
+    --number: calc((var(--digits) + 1) * 1ch);
+    font-size: 13px;
+  }
+}

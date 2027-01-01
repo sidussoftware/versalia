@@ -22,16 +22,18 @@ const test = base.extend<{ allowedErrors: RegExp[]; problems: void }>({
   ],
 });
 
+const PATHS = ['', 'text-case/', 'compare-text/'];
+
 const text = (page: Page) => page.locator('#text');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 test.describe('pages', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
-    for (const lang of LANGS) {
-      test(`/${lang}/ opens without errors and is accessible (${colorScheme})`, async ({ page }) => {
+    for (const url of LANGS.flatMap((lang) => PATHS.map((path) => `/${lang}/${path}`))) {
+      test(`${url} opens without errors and is accessible (${colorScheme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme });
-        await page.goto(`/${lang}/`);
-        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await page.goto(url);
+        await expect(page.locator('html')).toHaveAttribute('lang', url.slice(1, 3));
         await page.locator('summary').click();
         expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       });
@@ -59,10 +61,14 @@ test.describe('pages', () => {
     expect(font.headers()['cache-control']).toBe('max-age=2592000');
   });
 
-  test('puts the visited domain in the links for search engines', async ({ request, baseURL }) => {
-    const html = await (await request.get('/it/')).text();
-    expect(html).not.toContain('SITE_HOST');
-    expect(html).toContain(`<link rel="canonical" href="https://${new URL(baseURL!).hostname}/it/"`);
+  test('gives each page its own addresses for search engines', async ({ request, baseURL }) => {
+    const host = `https://${new URL(baseURL!).hostname}`;
+    for (const path of PATHS) {
+      const html = await (await request.get(`/it/${path}`)).text();
+      expect(html).not.toContain('SITE_HOST');
+      expect(html).toContain(`<link rel="canonical" href="${host}/it/${path}"`);
+      expect(html).toContain(`hreflang="de" href="${host}/de/${path}"`);
+    }
   });
 });
 
@@ -87,9 +93,29 @@ test.describe('home page in an unknown language', () => {
   });
 });
 
+test('the list links to each tool, and the menu marks the current one', async ({ page }) => {
+  await page.goto('/it/');
+  await expect(page).toHaveTitle('Versalia: Strumenti per il testo');
+  await page.locator('#tools').getByRole('link', { name: 'Maiuscole e minuscole' }).click();
+  await expect(page).toHaveURL('/it/text-case/');
+  const menu = page.getByRole('navigation', { name: 'Strumenti' });
+  await expect(menu.getByRole('link', { name: 'Maiuscole e minuscole' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: 'Versalia' }).click();
+  await expect(page).toHaveURL('/it/');
+});
+
+test('changing language on the list translates links and menu', async ({ page }) => {
+  await page.goto('/it/');
+  await page.locator('#lang').selectOption('de');
+  await expect(page).toHaveURL('/de/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Textwerkzeuge');
+  await page.getByRole('navigation').getByRole('link', { name: 'Groß- und Kleinschreibung' }).click();
+  await expect(page).toHaveURL('/de/text-case/');
+});
+
 test('remembers the theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/it/');
+  await page.goto('/it/text-case/');
   const theme = page.getByRole('switch', { name: 'Tema scuro' });
   await expect(theme).not.toBeChecked();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
@@ -101,7 +127,7 @@ test('remembers the theme', async ({ page }) => {
 
 test('converts, undoes, redoes, clears and copies', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/it/');
+  await page.goto('/it/text-case/');
   await expect(button(page, 'Annulla')).toBeDisabled();
   await text(page).fill('ciao mondo');
   await button(page, 'MAIUSCOLO').click();
@@ -126,17 +152,29 @@ test('converts, undoes, redoes, clears and copies', async ({ page, context }) =>
 
 // Firefox restores the state of the buttons when the page is reloaded.
 test('starts with nothing to undo or redo', async ({ page }) => {
-  await page.route('**/it/', async (route) => {
+  await page.route('**/it/text-case/', async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: (await response.text()).replaceAll(' disabled', '') });
   });
-  await page.goto('/it/');
+  await page.goto('/it/text-case/');
   await expect(button(page, 'Annulla')).toBeDisabled();
   await expect(button(page, 'Ripeti')).toBeDisabled();
 });
 
+test('goes on with the same text after going back to the page', async ({ page }) => {
+  await page.goto('/it/text-case/');
+  await text(page).fill('ciao mondo');
+  await page.getByRole('link', { name: 'Versalia' }).click();
+  await expect(page).toHaveURL('/it/');
+  await page.goBack();
+  await expect(text(page)).toHaveValue('ciao mondo');
+  await expect(page.locator('#stats')).toContainText('2 parole');
+  await button(page, 'MAIUSCOLO').click();
+  await expect(text(page)).toHaveValue('CIAO MONDO');
+});
+
 test('undoes and redoes with the keyboard', async ({ page }) => {
-  await page.goto('/it/');
+  await page.goto('/it/text-case/');
   await text(page).fill('ciao');
   await button(page, 'MAIUSCOLO').click();
   await page.keyboard.press('Control+z');
@@ -149,7 +187,7 @@ test('undoes and redoes with the keyboard', async ({ page }) => {
 });
 
 test('leaves Ctrl+Z to the browser while typing', async ({ page }) => {
-  await page.goto('/it/');
+  await page.goto('/it/text-case/');
   await text(page).fill('');
   await button(page, 'Cancella').click();
   await text(page).pressSequentially('ab');
@@ -162,7 +200,7 @@ test('says when the text cannot be copied, and selects it', async ({ page }) => 
   await page.addInitScript(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));
   });
-  await page.goto('/it/');
+  await page.goto('/it/text-case/');
   await text(page).fill('ciao');
   await button(page, 'Copia').click();
   await expect(page.getByRole('status')).toContainText('Copia non riuscita');
@@ -170,7 +208,7 @@ test('says when the text cannot be copied, and selects it', async ({ page }) => 
 });
 
 test('counts characters, words, sentences and lines', async ({ page }) => {
-  await page.goto('/it/');
+  await page.goto('/it/text-case/');
   await text(page).fill('Ciao. Come va?\nBene');
   await expect(page.locator('#stats')).toHaveText('19 caratteri, 4 parole, 3 frasi, 2 righe');
   await text(page).fill('👍');
@@ -181,17 +219,17 @@ test.describe('changing language', () => {
   const language = (page: Page) => page.locator('#lang');
 
   test('keeps text and undo, without loading a new page', async ({ page }) => {
-    await page.goto('/it/');
+    await page.goto('/it/text-case/');
     await page.evaluate(() => Object.assign(window, { samePage: true }));
     await text(page).fill('ciao mondo');
     await button(page, 'MAIUSCOLO').click();
     await language(page).selectOption('fr');
 
-    await expect(page).toHaveURL('/fr/');
+    await expect(page).toHaveURL('/fr/text-case/');
     await expect(page).toHaveTitle('Versalia: Changer majuscules et minuscules');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /Convertissez/);
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/fr\/$/);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/fr\/text-case\/$/);
     await expect(text(page)).toHaveAttribute('placeholder', 'Saisissez ou collez votre texte ici');
     await expect(page.locator('#stats')).toHaveText('10 caractères, 2 mots, 1 phrase, 1 ligne');
     await expect(text(page)).toHaveValue('CIAO MONDO');
@@ -207,50 +245,50 @@ test.describe('changing language', () => {
   });
 
   test('translates the sample only if it is untouched', async ({ page }) => {
-    await page.goto('/it/');
+    await page.goto('/it/text-case/');
     await language(page).selectOption('en');
     await expect(text(page)).toHaveValue(/^this is a sample text/);
     await expect(button(page, 'Undo')).toBeDisabled();
     await text(page).fill('mine');
     await language(page).selectOption('de');
-    await expect(page).toHaveURL('/de/');
+    await expect(page).toHaveURL('/de/text-case/');
     await expect(text(page)).toHaveValue('mine');
     await button(page, 'Rückgängig').click();
     await expect(text(page)).toHaveValue(/^this is a sample text/);
   });
 
   test('ends with the last of two quick changes', async ({ page }) => {
-    await page.goto('/it/');
+    await page.goto('/it/text-case/');
     let answerEnglish = () => {};
-    await page.route('**/en/', async (route) => {
+    await page.route('**/en/text-case/', async (route) => {
       await new Promise<void>((resolve) => (answerEnglish = resolve));
       await route.continue();
     });
-    const late = page.waitForRequest('**/en/');
+    const late = page.waitForRequest('**/en/text-case/');
     await language(page).selectOption('en');
     await late;
     await language(page).selectOption('fr');
-    await expect(page).toHaveURL('/fr/');
-    const answered = page.waitForResponse('**/en/');
+    await expect(page).toHaveURL('/fr/text-case/');
+    const answered = page.waitForResponse('**/en/text-case/');
     answerEnglish();
     await (await answered).finished();
     await expect(language(page)).toHaveValue('fr');
-    await expect(page).toHaveURL('/fr/');
+    await expect(page).toHaveURL('/fr/text-case/');
     await expect(button(page, 'Annuler')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('fr');
   });
 
   // The buttons or texts may have changed with the scripts: a tab left open must not mix two versions.
   test('changes nothing when the page comes from a newer version of the site', async ({ page }) => {
-    await page.goto('/it/');
-    await page.route('**/en/', async (route) => {
+    await page.goto('/it/text-case/');
+    await page.route('**/en/text-case/', async (route) => {
       const response = await route.fetch();
       const body = (await response.text()).replace(/\/_astro\/TextCase[^"]+\.js/, '/_astro/TextCase.newer.js');
       await route.fulfill({ response, body });
     });
     await page.locator('#lang').selectOption('en');
     await expect(page.getByRole('status')).toContainText('Cambio lingua non riuscito');
-    await expect(page).toHaveURL('/it/');
+    await expect(page).toHaveURL('/it/text-case/');
     await expect(button(page, 'MAIUSCOLO')).toBeVisible();
   });
 
@@ -263,8 +301,8 @@ test.describe('changing language', () => {
       test.use({ allowedErrors: [/Failed to load resource/] });
 
       test('changes nothing and says so', async ({ page }) => {
-        await page.goto('/it/');
-        await page.route('**/en/', (route) => (answer ? route.fulfill(answer) : route.abort()));
+        await page.goto('/it/text-case/');
+        await page.route('**/en/text-case/', (route) => (answer ? route.fulfill(answer) : route.abort()));
         await text(page).fill('ciao');
         await language(page).selectOption('en');
         await expect(page.getByRole('status')).toHaveText(
@@ -272,12 +310,157 @@ test.describe('changing language', () => {
         );
         await expect(text(page)).toHaveValue('ciao');
         await expect(language(page)).toHaveValue('it');
-        await expect(page).toHaveURL('/it/');
+        await expect(page).toHaveURL('/it/text-case/');
         await expect(page).toHaveTitle('Versalia: Cambia maiuscole e minuscole');
         expect(await page.evaluate(() => localStorage.length)).toBe(0);
       });
     });
   }
+});
+
+test.describe('comparison', () => {
+  const result = (page: Page) => page.locator('#result');
+  const status = (page: Page) => page.getByRole('status');
+  const fill = async (page: Page, before: string, after: string) => {
+    await page.locator('#before').fill(before);
+    await page.locator('#after').fill(after);
+  };
+  const lines = (count: number) => Array.from({ length: count }, (_, i) => `line ${i}`);
+
+  test('shows added and removed lines with the changed words', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await page.getByLabel('Prima').fill('uno\nporta 80');
+    await page.getByLabel('Dopo').fill('uno\nporta 8080\ntre');
+    await expect(status(page)).toHaveText('Righe aggiunte: 2. Righe tolte: 1.');
+    await expect(result(page).locator('.removed')).toContainText('porta 80');
+    await expect(result(page).locator('.added')).toHaveCount(2);
+    await expect(result(page).locator('mark')).toHaveText(['80', '8080']);
+    // The summary stays in sight above a long result.
+    await expect(page.locator('#msg + #result')).toHaveCount(1);
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`the result is accessible (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/it/compare-text/');
+      await fill(page, lines(20).join('\n'), lines(20).with(10, 'line x').join('\n'));
+      await expect(result(page).locator('mark')).toHaveCount(2);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  }
+
+  test('shows nothing while a text is missing', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno', 'due');
+    await expect(result(page)).not.toBeEmpty();
+    await page.locator('#after').fill('');
+    await expect(result(page)).toBeEmpty();
+    await expect(status(page)).toHaveText('');
+  });
+
+  test('says when the texts are the same', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno\ndue', 'uno\ndue');
+    await expect(status(page)).toHaveText('I testi sono uguali.');
+    await expect(result(page)).toBeEmpty();
+  });
+
+  // Not fill(), which takes half a minute for texts this long.
+  const paste = (page: Page, before: string[], after: string[]) =>
+    page.evaluate(
+      ([before, after]) => {
+        document.querySelector<HTMLTextAreaElement>('#before')!.value = before;
+        const box = document.querySelector<HTMLTextAreaElement>('#after')!;
+        box.value = after;
+        box.dispatchEvent(new Event('input'));
+      },
+      [before.join('\n'), after.join('\n')],
+    );
+
+  for (const [name, before, after] of [
+    ['in another order', lines(20_011), lines(20_011).map((_, i, all) => all[(i * 7919) % all.length])],
+    ['that would fill the page', ['a'], lines(100_000)],
+  ] as const) {
+    test(`says when the texts are too different: lines ${name}`, async ({ page }) => {
+      await page.goto('/it/compare-text/');
+      await paste(page, [...before], [...after]);
+      await expect(status(page)).toHaveText('I testi sono troppo diversi per confrontarli.');
+      await expect(result(page)).toBeEmpty();
+    });
+  }
+
+  test('keeps the numbers of long texts apart', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await paste(page, lines(100_000), lines(100_000).with(99_999, 'x'));
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      const gap = await result(page)
+        .locator('.row')
+        .first()
+        .evaluate((row) => {
+          const edges = [...row.querySelectorAll('.number')].map((n) => {
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            return range.getBoundingClientRect();
+          });
+          return edges[1].left - edges[0].right;
+        });
+      expect(gap).toBeGreaterThan(3);
+    }
+  });
+
+  test('folds unchanged lines and opens them', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, lines(20).join('\n'), lines(20).with(10, 'x').join('\n'));
+    await expect(result(page).locator('.row')).toHaveCount(8);
+    await page.getByText('Mostra 7 righe uguali').click();
+    await expect(result(page).locator('.row')).toHaveCount(15);
+    await expect(result(page).getByText('line 0', { exact: true })).toBeVisible();
+    await expect(result(page).getByRole('listitem')).toHaveCount(15);
+    // Still open in the new language, because the texts are the same.
+    await page.locator('#lang').selectOption('en');
+    await expect(result(page).getByText('Show 7 unchanged lines')).toBeVisible();
+    await expect(result(page).locator('.row')).toHaveCount(15);
+    await page.locator('#before').fill('other');
+    await expect(result(page).locator('details[open]')).toHaveCount(0);
+  });
+
+  test('shows pasted HTML as text', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'a', '<img src=x onerror=alert(1)>');
+    await expect(result(page)).toContainText('<img src=x onerror=alert(1)>');
+    await expect(result(page).locator('img')).toHaveCount(0);
+  });
+
+  test('keeps texts and result when changing language', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno', 'due');
+    await expect(status(page)).toHaveText('Righe aggiunte: 1. Righe tolte: 1.');
+    await page.locator('#lang').selectOption('en');
+    await expect(page).toHaveURL('/en/compare-text/');
+    await expect(status(page)).toHaveText('Lines added: 1. Lines removed: 1.');
+    await expect(page.getByLabel('Before')).toHaveValue('uno');
+    await expect(page.getByLabel('After')).toHaveValue('due');
+    await expect(result(page).locator('.added')).toContainText('added');
+  });
+
+  test('keeps texts and result after going back', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await fill(page, 'uno', 'due');
+    await page.getByRole('navigation').getByRole('link', { name: 'Maiuscole e minuscole' }).click();
+    await expect(page).toHaveURL('/it/text-case/');
+    await page.goBack();
+    await expect(page.locator('#before')).toHaveValue('uno');
+    await expect(status(page)).toHaveText('Righe aggiunte: 1. Righe tolte: 1.');
+  });
+
+  test('fits a phone, also with very long words', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/it/compare-text/');
+    await fill(page, 'a'.repeat(500), 'b'.repeat(500));
+    await expect(result(page).locator('.row')).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
 });
 
 test('works when the browser blocks the storage', async ({ page }) => {
@@ -294,6 +477,7 @@ test('works when the browser blocks the storage', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.locator('#lang').selectOption('en');
   await expect(page).toHaveURL('/en/');
+  await page.goto('/en/text-case/');
   await text(page).fill('ok');
   await button(page, 'UPPER CASE').click();
   await expect(text(page)).toHaveValue('OK');
@@ -306,7 +490,8 @@ test.describe('without JavaScript', () => {
     await page.goto('/');
     await expect(page.getByRole('link')).toHaveText(['Italiano', 'English', 'Español', 'Français', 'Deutsch']);
     await page.getByRole('link', { name: 'Italiano' }).click();
-    await expect(page.locator('hgroup')).toContainText('Cambia maiuscole e minuscole');
+    await page.locator('#tools').getByRole('link', { name: 'Maiuscole e minuscole' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cambia maiuscole e minuscole');
     await expect(page.locator('main')).toContainText('non viene inviato a nessun server');
   });
 });

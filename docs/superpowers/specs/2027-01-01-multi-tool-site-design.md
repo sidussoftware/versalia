@@ -1,6 +1,6 @@
 # Versalia: from one tool to a collection
 
-Status: waiting for approval. Items marked **(call)** were decided by Claude, not by the owner: check those first.
+Status: approved. Items marked **(call)** were decided by Claude, not by the owner: check those first.
 
 ## Intent
 
@@ -65,8 +65,8 @@ Same rules, same buttons, same texts. The current conversion tests are kept with
 - The result updates shortly after typing stops **(call)**. It is one column with line numbers; changed words inside a changed line are highlighted.
 - Added and removed lines are marked with `+` and `−`, not by colour alone, and have a text for screen readers.
 - Long unchanged parts are folded, leaving 3 lines around each change, and can be opened **(call)**.
-- Same texts: say they are the same. Both boxes empty: show nothing.
-- Time limit of 3 seconds: then say that the texts are too different to compare **(call)**. The page must not freeze.
+- Same texts: say they are the same. A box is empty: show nothing **(call)**, or the first text pasted would appear as all removed.
+- Time limit of half a second: then say that the texts are too different to compare **(call)**. Measured: 100,000 lines with 100 changes take 46 ms, so the limit only stops very unusual texts, and the page does not freeze. The same message appears when the result has more than 10,000 rows, because drawing them takes longer than comparing.
 
 ### Formatters
 

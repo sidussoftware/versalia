@@ -1,0 +1,63 @@
+#cases {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+#cases button {
+  position: relative;
+  padding: 8px 4px 34px;
+}
+#cases button::before,
+#cases button::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+}
+#cases button::before {
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: var(--line);
+}
+#cases button::after {
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin: 0 0 -8px -13px;
+  border: 6px solid var(--ink);
+  border-radius: 50%;
+  background: var(--bg);
+  z-index: 1;
+}
+#cases button:hover::after,
+#cases button[aria-pressed='true']::after {
+  background: var(--line);
+}
+/* The box closes the line that joins the buttons. */
+#text {
+  padding-top: 28px;
+  border-top: 0;
+  border-radius: 0 0 24px 24px;
+}
+#stats {
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  #cases {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 14px;
+  }
+  #cases button:last-child {
+    grid-column: span 2;
+  }
+  #stats {
+    margin: 0;
+    width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  #cases {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

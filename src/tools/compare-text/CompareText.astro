@@ -1,0 +1,24 @@
+---
+import type { Lang } from '../../shared/languages';
+import './style.css';
+import { COMPARE_TEXT } from './texts';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = COMPARE_TEXT[Astro.props.lang];
+---
+
+<div id="boxes">
+  {(['before', 'after'] as const).map((id) => (
+    <div>
+      <label for={id} data-t>
+        {t[id]}
+      </label>
+      <textarea id={id} placeholder={t.placeholder} spellcheck="false" data-t />
+    </div>
+  ))}
+</div>
+<div id="result"></div>
+<script src="./client.ts"></script>
