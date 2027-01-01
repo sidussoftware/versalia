@@ -1,0 +1,12 @@
+dist
+.astro
+.superpowers
+docs
+*.md
+package-lock.json
+site
+deploy
+src/home.html
+src/index.html
+build.js
+test.js
