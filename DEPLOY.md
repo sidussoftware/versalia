@@ -147,6 +147,7 @@ Site errors, on B: `docker compose logs`, in the folder of `compose.yaml`. Visit
 | `denied` or `unauthorized` while pulling the image | The image is not public: see [One-time steps](#one-time-steps-for-sidussoftware) |
 | `cannot assign requested address` | The IP in `.env` is not B's |
 | `port is already allocated` or `address already in use` | The port is taken, maybe by the old version of the site: stop that, or choose another port in `.env` and change it in NPM |
+| 403 or 404 on every page after `git pull` in `/opt/versalia` | The old setup no longer works with the new files: see [Moving from the old setups](#moving-from-the-old-setups) |
 | Certificate not issued | DNS not updated yet, or port 80 not forwarded to A |
 | **Copy** does not work | The site is open over HTTP: turn on **Force SSL** in NPM |
 
@@ -158,8 +159,18 @@ Until January 2027 the site was installed in one of two ways. The address and po
 docker pull ghcr.io/sidussoftware/versalia:latest
 ```
 
-- **From a clone in `/opt/versalia`:** run `docker compose down` there, then [install](#install) in a new folder. Delete `/opt/versalia` when the new site works.
-- **From the automatic deploy in `/srv/apps/versalia`:** run `docker compose down` there, delete `docker-compose.yml`, `deploy.sh`, `.deploy-history` and `.env`, then [install](#install) in the same folder. In the new `.env`, `VERSALIA_IP` and `VERSALIA_PORT` take the values of `PRIVATE_IP` and `APP_PORT`.
+**If you use a clone in `/opt/versalia`,** do not run `git pull` there: it removes the files that the running site serves, and visitors get a 403 or 404 error. If you already did, the steps are the same.
+
+1. In `/opt/versalia`, run `docker compose down`.
+2. [Install](#install) the site in a new folder.
+3. Delete `/opt/versalia` when the new site works.
+
+**If you use the automatic deploy in `/srv/apps/versalia`,** work in that folder:
+
+1. Write down the values of `PRIVATE_IP` and `APP_PORT` in `.env`.
+2. Run `docker compose down`.
+3. Delete `docker-compose.yml`, `deploy.sh`, `.deploy-history` and `.env`.
+4. [Install](#install) in the same folder. In the new `.env`, `VERSALIA_IP` takes the value of `PRIVATE_IP`, and `VERSALIA_PORT` that of `APP_PORT`.
 
 ### One-time steps for sidussoftware
 

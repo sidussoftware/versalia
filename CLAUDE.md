@@ -17,7 +17,7 @@ It follows the shared standards in <https://github.com/sidussoftware/project-sta
 
 - `src/tools/<tool>/` holds everything about one tool: `logic.ts` (pure functions, no page access), `texts.ts` (five languages), the `.astro` screen and `client.ts` (browser script). `src/shared/` holds what every page uses. Tools do not import from each other.
 - Texts are typed by language, so a missing translation is a type error. Texts that a script needs go in `scriptTexts` of `Page.astro` and are read with `pageTexts()` at the moment of use, because changing language replaces them.
-- Changing language does not load a new page, to keep the text and the undo history. `shared/language.ts` fetches the translated page and copies the text and some attributes of the elements marked `data-t`. Mark every element that depends on the language, or it stays in the old one. If the two pages differ in structure, nothing changes and a message appears.
+- Changing language does not load a new page, to keep the text and the undo history. `shared/language.ts` fetches the translated page and copies the text and some attributes of the elements marked `data-t`. Mark every element that depends on the language, or it stays in the old one. If the two pages come from different versions of the site, nothing changes and a message appears.
 - Undo and redo are our own (`shared/history.ts`), because setting `.value` clears the browser's own history. Ctrl+Z is left to the browser while the user is typing.
 - The `titleCase` label must be unchanged by its own title case conversion. Tests check it, and that conversions stay fast on very long runs of punctuation and spaces: avoid regexes that backtrack.
 
@@ -31,7 +31,7 @@ It follows the shared standards in <https://github.com/sidussoftware/project-sta
 
 ## Release
 
-- Every push to `main` runs all the checks and publishes the image as `latest` and with the commit id. GitHub never connects to a server: the owner updates it by hand (`DEPLOY.md`).
+- Every push to `main`, or a run started by hand, runs all the checks and publishes the image as `latest` and with the commit id. GitHub never connects to a server: the owner updates it by hand (`DEPLOY.md`).
 - TypeScript stays below 6.1 until `typescript-eslint` supports newer versions. `@playwright/test` is pinned to the version whose browser is installed in Claude's cloud sessions.
 
 ## Privacy notice

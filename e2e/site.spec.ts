@@ -124,6 +124,17 @@ test('converts, undoes, redoes, clears and copies', async ({ page, context }) =>
   await expect(page.getByRole('status')).toHaveText('');
 });
 
+// Firefox restores the state of the buttons when the page is reloaded.
+test('starts with nothing to undo or redo', async ({ page }) => {
+  await page.route('**/it/', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replaceAll(' disabled', '') });
+  });
+  await page.goto('/it/');
+  await expect(button(page, 'Annulla')).toBeDisabled();
+  await expect(button(page, 'Ripeti')).toBeDisabled();
+});
+
 test('undoes and redoes with the keyboard', async ({ page }) => {
   await page.goto('/it/');
   await text(page).fill('ciao');
@@ -229,6 +240,20 @@ test.describe('changing language', () => {
     expect(await page.evaluate(() => localStorage.getItem('lang'))).toBe('fr');
   });
 
+  // The buttons or texts may have changed with the scripts: a tab left open must not mix two versions.
+  test('changes nothing when the page comes from a newer version of the site', async ({ page }) => {
+    await page.goto('/it/');
+    await page.route('**/en/', async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/\/_astro\/TextCase[^"]+\.js/, '/_astro/TextCase.newer.js');
+      await route.fulfill({ response, body });
+    });
+    await page.locator('#lang').selectOption('en');
+    await expect(page.getByRole('status')).toContainText('Cambio lingua non riuscito');
+    await expect(page).toHaveURL('/it/');
+    await expect(button(page, 'MAIUSCOLO')).toBeVisible();
+  });
+
   for (const [name, answer] of [
     ['cannot be fetched', undefined],
     ['answers with an error', { status: 500, body: 'error' }],
@@ -243,7 +268,7 @@ test.describe('changing language', () => {
         await text(page).fill('ciao');
         await language(page).selectOption('en');
         await expect(page.getByRole('status')).toHaveText(
-          'Cambio lingua non riuscito: controlla la connessione e riprova.',
+          'Cambio lingua non riuscito: controlla la connessione. Se non basta, copia il testo e ricarica la pagina.',
         );
         await expect(text(page)).toHaveValue('ciao');
         await expect(language(page)).toHaveValue('it');

@@ -6,6 +6,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  # By hand: build again to pick up security fixes of the base image.
+  workflow_dispatch:
+
+# One run at a time for each branch, so an older commit cannot publish "latest" after a newer one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -36,9 +43,6 @@ jobs:
     needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    concurrency:
-      group: publish
-      cancel-in-progress: false
     permissions:
       contents: read
       packages: write

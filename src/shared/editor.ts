@@ -1,7 +1,7 @@
 import { History } from './history';
 import { pageTexts, type CommonTexts } from './page-texts';
 
-/** The text box with its Copy, Undo, Redo and Clear buttons. onChange runs after every change of the text. */
+/** The text box with its Copy, Undo, Redo and Clear buttons. onChange runs at the start and after every change of the text. */
 export function createEditor({ onChange }: { onChange(text: string): void }) {
   const box = document.querySelector<HTMLTextAreaElement>('#text')!;
   const button = (id: string) => document.querySelector<HTMLButtonElement>(`#${id}`)!;
@@ -57,6 +57,9 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
     e.preventDefault();
     target.click();
   };
+
+  // Firefox restores the state of the buttons when the page is reloaded.
+  refresh();
 
   return {
     get text() {

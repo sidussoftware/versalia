@@ -2,7 +2,9 @@ import type { Lang } from './languages';
 
 const ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'href', 'content'];
 const translated = (page: Document) => [...page.querySelectorAll('[data-t]')];
-const shape = (elements: Element[]) => elements.map((e) => e.tagName + e.id).join();
+// Script names change with their content, and so do the buttons and texts the scripts expect.
+const version = (page: Document) =>
+  [...page.querySelectorAll('[data-t], script[src]')].map((e) => e.tagName + e.id + e.getAttribute('src')).join();
 
 /**
  * Changes language without loading a new page, which would lose the text and its history:
@@ -28,7 +30,7 @@ export function onLanguageChange({ done, failed }: { done(): void; failed(): voi
       const from = translated(page);
       const to = translated(document);
       // The site was updated while this page was open: do not mix the two versions.
-      if (shape(from) !== shape(to)) throw new Error(`${path}: different page`);
+      if (version(page) !== version(document)) throw new Error(`${path}: different page`);
       to.forEach((element, i) => {
         if (!element.childElementCount) element.textContent = from[i].textContent;
         for (const name of ATTRIBUTES) {

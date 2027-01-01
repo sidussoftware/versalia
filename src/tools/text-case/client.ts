@@ -41,8 +41,6 @@ cases.onclick = (e) => {
   press(button);
 };
 
-showCounts(editor.text);
-
 // The text in the page is the sample, in the page's language.
 const box = document.querySelector<HTMLTextAreaElement>('#text')!;
 let sample = box.defaultValue;
