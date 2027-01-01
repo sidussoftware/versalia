@@ -39,13 +39,14 @@ Consequences accepted with the choice: npm and dependencies, generated pages no 
 
 ## Site
 
-| Page | it | en | es | fr | de |
-|---|---|---|---|---|---|
-| Tool list | `/it/` | `/en/` | `/es/` | `/fr/` | `/de/` |
-| Text case | `maiuscole` | `text-case` | `mayusculas` | `majuscules` | `gross-kleinschreibung` |
-| Comparison | `confronta-testi` | `compare-text` | `comparar-textos` | `comparer-textes` | `texte-vergleichen` |
-| Formatters | `json`, `xml`, `toml` in every language |
+| Page | Address |
+|---|---|
+| Tool list | `/<language>/` |
+| Text case | `/<language>/text-case/` |
+| Comparison | `/<language>/compare-text/` |
+| Formatters | `/<language>/json/`, `/<language>/xml/`, `/<language>/toml/` |
 
+- Decided by the owner: one address per language (`it`, `en`, `es`, `fr`, `de`), so search engines list each of them, but the tool part is the same in every language.
 - `/` still redirects to the saved or browser language.
 - `/<language>/` must always answer 200: the health check uses `/it/`.
 - **Tool list:** name and one-line description of each tool, each a link.
@@ -126,7 +127,7 @@ Decided by the owner: a Docker image, and no deploy from GitHub for now. Reading
 ## Tests
 
 - **Logic (Vitest):** the current conversion tests; for each formatter, tricky samples, wrong input with the expected line, formatting twice gives the same result, and the input without layout spaces equals the output without them. Long inputs stay fast, as today.
-- **Texts:** same keys in every language, unique addresses per language.
+- **Texts:** same keys in every language.
 - **Browser (Playwright):** against the Docker image that will be published: each tool once, language change keeps text and undo, saved theme and language, no console errors, no request to other domains, no automatic accessibility errors (axe). These replace the fake page in `test.js`.
 
 ## Steps
