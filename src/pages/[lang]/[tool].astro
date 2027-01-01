@@ -1,0 +1,15 @@
+---
+import { LANGS } from '../../shared/languages';
+import Page from '../../shared/Page.astro';
+import { TOOLS } from '../../tools';
+
+export const getStaticPaths = () =>
+  LANGS.flatMap((lang) => TOOLS.map((tool) => ({ params: { lang, tool: tool.path }, props: { lang, tool } })));
+
+const { lang, tool } = Astro.props;
+const { title, description, script } = tool.texts[lang];
+---
+
+<Page {lang} {title} {description} path={`${tool.path}/`} scriptTexts={script}>
+  <tool.Screen {lang} />
+</Page>

@@ -15,10 +15,17 @@ export interface SharedTexts {
   contact: string;
   policy: string;
   languageFailed: string;
+  menu: string;
+  listTitle: string;
+  listDescription: string;
 }
 
 export const SHARED: Record<Lang, SharedTexts> = {
   it: {
+    menu: 'Strumenti',
+    listTitle: 'Strumenti per il testo',
+    listDescription:
+      'Strumenti gratuiti per lavorare con i testi. Funzionano nel tuo browser: niente di ciò che incolli viene inviato.',
     theme: 'Tema scuro',
     language: 'Lingua',
     copy: 'Copia',
@@ -43,6 +50,9 @@ Ultimo aggiornamento: 29 dicembre 2026.`,
       'Cambio lingua non riuscito: controlla la connessione. Se non basta, copia il testo e ricarica la pagina.',
   },
   en: {
+    menu: 'Tools',
+    listTitle: 'Text tools',
+    listDescription: 'Free tools for working with text. They run in your browser: nothing you paste is sent.',
     theme: 'Dark theme',
     language: 'Language',
     copy: 'Copy',
@@ -67,6 +77,10 @@ Last updated: 29 December 2026.`,
       'Could not change language: check your connection. If that does not help, copy your text and reload the page.',
   },
   es: {
+    menu: 'Herramientas',
+    listTitle: 'Herramientas de texto',
+    listDescription:
+      'Herramientas gratuitas para trabajar con textos. Funcionan en tu navegador: no se envía nada de lo que pegas.',
     theme: 'Tema oscuro',
     language: 'Idioma',
     copy: 'Copiar',
@@ -91,6 +105,10 @@ Tus derechos: puedes solicitar el acceso, la rectificación, la supresión o la 
       'No se pudo cambiar el idioma: comprueba la conexión. Si no basta, copia el texto y recarga la página.',
   },
   fr: {
+    menu: 'Outils',
+    listTitle: 'Outils de texte',
+    listDescription:
+      "Des outils gratuits pour travailler sur vos textes. Ils fonctionnent dans votre navigateur : rien de ce que vous collez n'est envoyé.",
     theme: 'Thème sombre',
     language: 'Langue',
     copy: 'Copier',
@@ -115,6 +133,10 @@ Dernière mise à jour : 29 décembre 2026.`,
       'Impossible de changer de langue : vérifiez votre connexion. Si cela ne suffit pas, copiez votre texte et rechargez la page.',
   },
   de: {
+    menu: 'Werkzeuge',
+    listTitle: 'Textwerkzeuge',
+    listDescription:
+      'Kostenlose Werkzeuge für Texte. Sie laufen in deinem Browser: Nichts, was du einfügst, wird gesendet.',
     theme: 'Dunkles Design',
     language: 'Sprache',
     copy: 'Kopieren',
