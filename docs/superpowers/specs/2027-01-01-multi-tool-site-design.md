@@ -4,7 +4,7 @@ Status: waiting for approval. Items marked **(call)** were decided by Claude, no
 
 ## Intent
 
-Versalia converts text case. It should become a collection of small text tools: the current converter, a text comparison, formatters for JSON, XML and TOML, and room for more. The owner also wants a better structured site, in the code too, so that adding a tool does not mean touching the others.
+Versalia converts text case. It should become a collection of small text tools: the current converter, a text comparison, formatters for JSON, XML and TOML, and room for more. The owner also wants a better structured site, in the code too, so that adding a tool does not mean touching the others. Installing and updating must be as simple as possible: one Docker image, and no deploy from GitHub for now.
 
 Reading of the why **(call)**: people can paste texts and configuration files, private ones included, without sending them to an unknown server.
 
@@ -14,11 +14,12 @@ Reading of the why **(call)**: people can paste texts and configuration files, p
 - One page per tool and language, as plain HTML that search engines can read.
 - Formatters change only spacing and line breaks. Comments, long numbers, escapes, duplicate keys and key order stay as they were.
 - Everything runs in the browser. No pasted text is stored or sent, and nothing is loaded from other domains.
+- Installing or updating takes one Docker image and one Compose file: no clone of the repository, no build and no Node on the server.
 - Current look, five languages, theme, undo and redo, and security headers stay.
 
 ## Non-goals
 
-Accounts, saved texts, sharing links, file upload, converting between formats, schema validation, format options (indent size, sorted keys), ignoring spaces or case in the comparison. YAML, Base64, JWT and other tools come later, one at a time.
+Deploying to a server from GitHub, accounts, saved texts, sharing links, file upload, converting between formats, schema validation, format options (indent size, sorted keys), ignoring spaces or case in the comparison. YAML, Base64, JWT and other tools come later, one at a time.
 
 ## What would make this a failure
 
@@ -34,7 +35,7 @@ Accounts, saved texts, sharing links, file upload, converting between formats, s
 | **Astro + TypeScript (chosen by the owner)** | Made for sites with many static pages, little JavaScript; one more tool to know, and it differs from the React default in project-standards |
 | React + Vite + TypeScript | The project-standards default, but made for single-page apps: separate pages for search engines need extra work, and the site gets heavier |
 
-Consequences accepted with the choice: npm and dependencies, generated pages no longer committed, and a self-hosted copy must be rebuilt after `git pull`.
+Consequences accepted with the choice: npm and dependencies, generated pages no longer committed.
 
 ## Site
 
@@ -46,7 +47,7 @@ Consequences accepted with the choice: npm and dependencies, generated pages no 
 | Formatters | `json`, `xml`, `toml` in every language |
 
 - `/` still redirects to the saved or browser language.
-- `/<language>/` must always answer 200: the health check on the server uses `/it/`, and its Compose file is copied by hand.
+- `/<language>/` must always answer 200: the health check uses `/it/`.
 - **Tool list:** name and one-line description of each tool, each a link.
 - **Every page:** site name (link to the list), menu of tools, language, theme, and the privacy notice at the bottom. Each page has its own title, description, canonical and `hreflang` links.
 - **Changing language** goes to the same tool in the new language and keeps the text and the undo history, as today. **(call)** Fetch the page in the new language and replace the translated texts, title, menu links and address, without a reload. If the fetch fails, keep the page as it is and say so.
@@ -98,36 +99,47 @@ e2e/                browser tests
 - Pages are made from `tools/index.ts`: adding a tool there creates its pages, menu entry and list entry.
 - No UI framework. React only if a future tool really needs it.
 
-## Security, build and deploy
+## Security and build
 
 - The Content-Security-Policy stays as strict as now: no `unsafe-inline`, no `unsafe-eval`, no WebAssembly. Astro must write scripts and styles to files; the theme script and the redirect script stay inline, by hash. The check that compares hashes with `nginx.conf` runs on the built pages.
 - `SITE_HOST` stays the literal that nginx replaces. Build those addresses as strings: URL parsing turns them into lower case.
 - Node version in `.nvmrc`: 24, as in project-standards. Astro 7 needs 22.23.4 or later.
-- The Dockerfile builds the site, then copies it into nginx. Image name, port, health check and server files do not change.
-- `deploy.yml` stays: tests on every pull request, deploy on every push to `main`. The `test` job runs `npm ci`, then `lint`, `typecheck`, `test`, `build` and the browser tests.
+- The `test` job runs `npm ci`, then `lint`, `typecheck`, `test`, `build` and the browser tests, on every pull request and every push to `main`.
 - Dependabot also covers npm.
 - The licence texts of the libraries sent to the browser are published with the site.
-- **Self-hosting (call):** `compose.yaml` builds the image on the spot, because the published one cannot be pulled without a login. Updating becomes `git pull` and `docker compose up -d --build`, with no Node to install. An existing copy must follow a short migration note in `DEPLOY.md`, or a plain `git pull` would leave it without pages.
+
+## Docker image and deploy
+
+Decided by the owner: a Docker image, and no deploy from GitHub for now. Reading of it **(call)**: GitHub still builds and publishes the image, but never connects to the server.
+
+- **Image:** the Dockerfile builds the site with Node, then copies only the result into nginx, with `nginx.conf` and the health check inside. Everything needed is in the image.
+- **Publishing:** after the tests pass on `main`, GitHub publishes `ghcr.io/sidussoftware/versalia` as `latest` and with the commit id. It needs no secrets of ours.
+- **Public image (call):** the repository is already public, so the image can be too, and no server needs a login. Today it is not: the owner changes this once, in the package settings on GitHub.
+- **One Compose file** for everybody, `compose.yaml`, with the image, the IP and port from `.env`, and log limits. `deploy/` goes away, and so does the choice between options A and B.
+- **Install:** download `compose.yaml`, write the IP in `.env`, run `docker compose up -d`.
+- **Update:** `docker compose pull && docker compose up -d`, when the owner decides.
+- **Go back:** set `VERSALIA_TAG` in `.env` to an earlier commit id and run `docker compose up -d`.
+- **What is lost:** merging no longer updates the site, and there is no automatic return to the previous version if the new one fails.
+- **Removed from the workflow:** the SSH deploy. Afterwards the owner deletes the `DEPLOY_*` secrets and variables on GitHub, and removes the deploy key from both servers.
+- **Moving the current server and existing copies:** `DEPLOY.md` explains it once. Stop the old container first, because the port is the same; the site is offline for a few seconds.
 
 ## Tests
 
 - **Logic (Vitest):** the current conversion tests; for each formatter, tricky samples, wrong input with the expected line, formatting twice gives the same result, and the input without layout spaces equals the output without them. Long inputs stay fast, as today.
 - **Texts:** same keys in every language, unique addresses per language.
-- **Browser (Playwright):** served by nginx with the real configuration: each tool once, language change keeps text and undo, saved theme and language, no console errors, no request to other domains, no automatic accessibility errors (axe). These replace the fake page in `test.js`.
+- **Browser (Playwright):** against the Docker image that will be published: each tool once, language change keeps text and undo, saved theme and language, no console errors, no request to other domains, no automatic accessibility errors (axe). These replace the fake page in `test.js`.
 
 ## Steps
 
-Each step is its own pull request and can go live alone.
+Each step is its own pull request and can go live alone, when the owner updates the server.
 
-1. **Move to Astro with nothing changed for visitors** **(call)**: same pages, addresses and look. This separates "did the move break something?" from "do we like the new site?".
+1. **Move to Astro and to the single image, with nothing changed for visitors** **(call)**: same pages, addresses and look. This separates "did the move break something?" from "do we like the new site?".
 2. **Tool list, menu and comparison.** The converter moves to its own address. From here `/it/` is the list.
 3. **JSON.**
 4. **XML.**
 5. **TOML.**
 
 Each step updates README, DEPLOY.md and CLAUDE.md where they change. The privacy notice stays true as it is; change it only if something stored, logged or sent changes.
-
-Going back: re-run the previous deploy, as now. Self-hosted copies check out an older commit and rebuild.
 
 ## Left to the builder
 
