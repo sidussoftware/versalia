@@ -25,7 +25,7 @@ const drawRow = (row: Row, texts: Texts) => {
     sign.append(visible, element('span', 'spoken', texts[row.kind]));
   }
   return element(
-    'div',
+    'li',
     `row ${row.kind}`,
     element('span', 'number', String(row.before ?? '')),
     element('span', 'number', String(row.after ?? '')),
@@ -34,40 +34,51 @@ const drawRow = (row: Row, texts: Texts) => {
   );
 };
 
-const drawFold = (rows: Row[], texts: Texts) => {
-  const summary = element(
-    'summary',
-    '',
-    texts.unfold.replace('{n}', rows.length.toLocaleString(document.documentElement.lang)),
-  );
-  const details = element('details', '', summary);
+const drawRows = (rows: Row[], texts: Texts) => {
+  const list = element('ul', '');
+  for (const row of rows) list.append(drawRow(row, texts));
+  return list;
+};
+
+const drawFold = (rows: Row[], texts: Texts, open: boolean) => {
+  const count = rows.length.toLocaleString(document.documentElement.lang);
+  const details = document.createElement('details');
+  details.append(element('summary', '', texts.unfold.replace('{n}', count)));
+  const fill = () => details.append(drawRows(rows, texts));
+  details.open = open;
   // Drawn when first opened: a long text can have a hundred thousand of them.
-  details.addEventListener('toggle', () => drawRows(details, rows, texts), { once: true });
+  if (open) fill();
+  else details.addEventListener('toggle', fill, { once: true });
   return details;
 };
 
-const drawRows = (parent: Element, rows: Row[], texts: Texts) => {
-  const fragment = document.createDocumentFragment();
-  for (const row of rows) fragment.append(drawRow(row, texts));
-  parent.append(fragment);
-};
+/** More rows than this would block the page while they are drawn. */
+const MAX_ROWS = 10_000;
+/** The texts of the result on the page. */
+let drawn = ['', ''];
+const isDrawn = () => drawn[0] === before.value && drawn[1] === after.value;
 
 const update = () => {
   const texts = pageTexts<Texts>();
   const show = (message: string) => {
     document.getElementById('msg')!.textContent = message;
   };
+  // With the same texts, as after a language change, what the visitor opened stays open.
+  const open = isDrawn() ? [...result.querySelectorAll('details')].map((d) => d.open) : [];
+  drawn = [before.value, after.value];
   result.replaceChildren();
   if (!before.value || !after.value) return show('');
   if (before.value === after.value) return show(texts.same);
   const rows = compare(before.value, after.value);
-  if (!rows) return show(texts.tooDifferent);
+  const blocks = fold(rows ?? []);
+  const visible = blocks.reduce((sum, block) => sum + (block.folded ? 0 : block.rows.length), 0);
+  if (!rows || visible > MAX_ROWS) return show(texts.tooDifferent);
 
-  // shortcut: every changed row is drawn, about 1 second for 40,000; draw in parts if people compare texts that big.
-  for (const block of fold(rows)) {
-    if (block.folded) result.append(drawFold(block.rows, texts));
-    else drawRows(result, block.rows, texts);
-  }
+  // The columns of the line numbers are as wide as the longest one.
+  result.style.setProperty('--digits', String(String(rows.length).length));
+  let folds = 0;
+  for (const block of blocks)
+    result.append(block.folded ? drawFold(block.rows, texts, open[folds++]) : drawRows(block.rows, texts));
   const count = (kind: Row['kind']) =>
     rows.filter((r) => r.kind === kind).length.toLocaleString(document.documentElement.lang);
   show(texts.summary.replace('{added}', count('added')).replace('{removed}', count('removed')));
@@ -79,5 +90,7 @@ before.oninput = after.oninput = () => {
   timer = window.setTimeout(update, 300);
 };
 document.addEventListener('translated', update);
-// At the start too: a browser that goes back to this page restores the texts just before this event.
-window.addEventListener('pageshow', update);
+// A browser that goes back to this page restores the texts just before this event, without an input event.
+window.addEventListener('pageshow', () => {
+  if (!isDrawn()) update();
+});

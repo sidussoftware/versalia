@@ -32,9 +32,15 @@
   border-radius: 22px;
   overflow: hidden;
 }
+#result ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 #result .row {
   display: grid;
-  grid-template-columns: 6ch 6ch 3ch 1fr;
+  --number: calc((var(--digits) + 2) * 1ch);
+  grid-template-columns: var(--number) var(--number) 3ch 1fr;
   padding-right: 16px;
 }
 #result .number,
@@ -81,7 +87,7 @@
 }
 @media (max-width: 560px) {
   #result .row {
-    grid-template-columns: 5ch 5ch 2ch 1fr;
+    --number: calc((var(--digits) + 1) * 1ch);
     font-size: 13px;
   }
 }

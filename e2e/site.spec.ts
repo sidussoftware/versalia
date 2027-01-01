@@ -365,22 +365,48 @@ test.describe('comparison', () => {
     await expect(result(page)).toBeEmpty();
   });
 
-  test('says when the texts are too different', async ({ page }) => {
-    await page.goto('/it/compare-text/');
-    // Same lines, all in another order.
-    const shuffled = lines(20_011).map((_, i, all) => all[(i * 7919) % all.length]);
-    // Not fill(), which takes half a minute for texts this long.
-    await page.evaluate(
+  // Not fill(), which takes half a minute for texts this long.
+  const paste = (page: Page, before: string[], after: string[]) =>
+    page.evaluate(
       ([before, after]) => {
         document.querySelector<HTMLTextAreaElement>('#before')!.value = before;
         const box = document.querySelector<HTMLTextAreaElement>('#after')!;
         box.value = after;
         box.dispatchEvent(new Event('input'));
       },
-      [lines(20_011).join('\n'), shuffled.join('\n')],
+      [before.join('\n'), after.join('\n')],
     );
-    await expect(status(page)).toHaveText('I testi sono troppo diversi per confrontarli.');
-    await expect(result(page)).toBeEmpty();
+
+  for (const [name, before, after] of [
+    ['in another order', lines(20_011), lines(20_011).map((_, i, all) => all[(i * 7919) % all.length])],
+    ['that would fill the page', ['a'], lines(100_000)],
+  ] as const) {
+    test(`says when the texts are too different: lines ${name}`, async ({ page }) => {
+      await page.goto('/it/compare-text/');
+      await paste(page, [...before], [...after]);
+      await expect(status(page)).toHaveText('I testi sono troppo diversi per confrontarli.');
+      await expect(result(page)).toBeEmpty();
+    });
+  }
+
+  test('keeps the numbers of long texts apart', async ({ page }) => {
+    await page.goto('/it/compare-text/');
+    await paste(page, lines(100_000), lines(100_000).with(99_999, 'x'));
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      const gap = await result(page)
+        .locator('.row')
+        .first()
+        .evaluate((row) => {
+          const edges = [...row.querySelectorAll('.number')].map((n) => {
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            return range.getBoundingClientRect();
+          });
+          return edges[1].left - edges[0].right;
+        });
+      expect(gap).toBeGreaterThan(3);
+    }
   });
 
   test('folds unchanged lines and opens them', async ({ page }) => {
@@ -390,6 +416,13 @@ test.describe('comparison', () => {
     await page.getByText('Mostra 7 righe uguali').click();
     await expect(result(page).locator('.row')).toHaveCount(15);
     await expect(result(page).getByText('line 0', { exact: true })).toBeVisible();
+    await expect(result(page).getByRole('listitem')).toHaveCount(15);
+    // Still open in the new language, because the texts are the same.
+    await page.locator('#lang').selectOption('en');
+    await expect(result(page).getByText('Show 7 unchanged lines')).toBeVisible();
+    await expect(result(page).locator('.row')).toHaveCount(15);
+    await page.locator('#before').fill('other');
+    await expect(result(page).locator('details[open]')).toHaveCount(0);
   });
 
   test('shows pasted HTML as text', async ({ page }) => {

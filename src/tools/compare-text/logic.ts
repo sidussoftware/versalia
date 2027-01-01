@@ -26,10 +26,18 @@ const MIN_FOLDED = 4;
 
 const whole = (text: string): Part[] => [{ text, changed: false }];
 
-/** The parts of two lines, or nothing if they have no word in common or the time is over. */
+/** A line as it looks: spaces and the two ways of writing an accented letter do not show. */
+const visible = (line: string) => line.replace(/\s/g, '').normalize();
+
+/**
+ * The parts of two lines. Nothing if the time is over, or if they have no word in common:
+ * then only differences that cannot be seen are worth marking.
+ */
 const compareWords = (before: string, after: string, timeout: number) => {
   const changes = timeout > 0 && diffWordsWithSpace(before, after, { timeout });
-  if (!changes || !changes.some((c) => !c.added && !c.removed && /[\p{L}\p{N}]/u.test(c.value))) return;
+  if (!changes) return;
+  const share = changes.some((c) => !c.added && !c.removed && /[\p{L}\p{N}]/u.test(c.value));
+  if (!share && visible(before) !== visible(after)) return;
   const side = (other: 'added' | 'removed'): Part[] =>
     changes.filter((c) => !c[other]).map((c) => ({ text: c.value, changed: c.added || c.removed }));
   return { before: side('added'), after: side('removed') };

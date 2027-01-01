@@ -48,7 +48,7 @@ npx playwright install chromium && npm run e2e
 - `src/pages/`: the addresses of the site
 - `e2e/`: browser tests
 
-To add a tool, create its folder and add it to `src/tools/index.ts`, which makes its pages, its menu entry and its place in the list.
+To add a tool, create its folder and add it to `src/tools/index.ts`, which makes its pages, its menu entry and its place in the list. Add its address to `PATHS` in `e2e/site.spec.ts` too, so that the browser tests open it in every language.
 
 To add a language, add it to `src/shared/languages.ts`: `npm run typecheck` then lists every text that is missing.
 

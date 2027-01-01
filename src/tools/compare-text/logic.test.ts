@@ -53,6 +53,10 @@ it('does not highlight lines with nothing in common', () => {
 it('shows differences that cannot be seen', () => {
   expect(show('a b', 'a b ')).toEqual(['-1||a b', '+|1|a b[ ]']);
   expect(show('a\n', 'a')).toEqual([' 1|1|a', '-2||']);
+  expect(show('}', '} ')).toEqual(['-1||}', '+|1|}[ ]']);
+  expect(show('a\n', 'a\n  ')).toEqual([' 1|1|a', '-2||', '+|2|[  ]']);
+  // The same letter, as one character and as a letter plus an accent.
+  expect(show('caff\u00e8', 'caffe\u0300')).toEqual(['-1||[caff\u00e8]', '+|1|[caffe\u0300]']);
 });
 
 it('finds no change in equal texts', () => {
