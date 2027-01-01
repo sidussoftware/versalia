@@ -3,3 +3,11 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    # Why these two are held back: see CLAUDE.md.
+    ignore:
+      - dependency-name: typescript
+        versions: ['>=6.1']
+      - dependency-name: '@playwright/test'

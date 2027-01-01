@@ -1,0 +1,50 @@
+---
+import { LANG_NAMES, LANGS } from '../shared/languages';
+
+const redirect = `
+{
+let saved; try { saved = localStorage.getItem('lang'); } catch {}
+const langs = ${JSON.stringify(LANGS)};
+location.replace(([saved, ...navigator.languages.map(l => l.slice(0, 2))].find(l => langs.includes(l)) || 'en') + '/');
+}
+`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Versalia</title>
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="alternate" hreflang="x-default" href="https://SITE_HOST/" />
+    {LANGS.map((l) => (
+      <link rel="alternate" hreflang={l} href={`https://SITE_HOST/${l}/`} />
+    ))}
+    <style is:inline>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font:
+          18px/2.4 system-ui,
+          sans-serif;
+        padding: 16px;
+      }
+    </style>
+    <script is:inline set:html={redirect} />
+  </head>
+  <body>
+    <h1>Versalia</h1>
+    <nav>
+      {LANGS.map((l) => (
+        <>
+          <a href={`/${l}/`} lang={l}>
+            {LANG_NAMES[l]}
+          </a>
+          <br />
+        </>
+      ))}
+    </nav>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+dist
+.astro
+.superpowers
+docs
+*.md
+package-lock.json
