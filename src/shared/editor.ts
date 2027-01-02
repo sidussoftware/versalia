@@ -9,7 +9,10 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
   const history = new History(box.value);
 
   const message = (text: string) => {
-    document.getElementById('msg')!.textContent = text;
+    const element = document.getElementById('msg')!;
+    element.textContent = text;
+    // On small screens it is below the buttons, out of sight.
+    if (text) element.scrollIntoView({ block: 'nearest' });
   };
   const refresh = () => {
     if (box.value !== history.value) box.value = history.value;
@@ -80,15 +83,17 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
       refresh();
     },
     message,
-    /** Shows a mistake in the text: puts the cursor there and scrolls to it. */
-    select(position: number) {
-      // On a phone the keyboard would open and cover the message.
-      if (matchMedia('(pointer: coarse)').matches) return;
-      // Chromium scrolls to the cursor only when the box receives the focus, and only without a selection.
+    /** Puts the cursor on a mistake in the text and scrolls to it. Nothing is selected: typing would delete it. */
+    goTo(position: number) {
+      // On a phone the keyboard would cover the message: a read-only box does not open it.
+      const touch = matchMedia('(pointer: coarse)').matches;
+      // Chromium scrolls to the cursor only when the box receives the focus.
       box.blur();
       box.setSelectionRange(position, position);
+      box.readOnly = touch;
       box.focus();
-      box.setSelectionRange(position, position + 1);
+      if (touch) box.blur();
+      box.readOnly = false;
     },
   };
 }

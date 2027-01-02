@@ -498,6 +498,9 @@ test.describe('JSON', () => {
     const box = await text(page).evaluate((t: HTMLTextAreaElement) => [t.selectionStart, t.scrollTop]);
     expect(box[0]).toBe(wrong.indexOf('1}'));
     expect(box[1]).toBeGreaterThan(0);
+    // Typing what is missing must not replace a piece of the data.
+    await page.keyboard.type(':');
+    await expect(text(page)).toHaveValue(wrong.replace('"x" 1}', '"x" :1}'));
   });
 
   test('says when the text is incomplete', async ({ page }) => {
@@ -531,14 +534,18 @@ test.describe('JSON', () => {
   });
 
   test.describe('on a phone', () => {
-    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 664 } });
 
-    test('does not open the keyboard over the message', async ({ page }) => {
-      await page.goto('/it/json/');
-      await text(page).fill('[1 2]');
-      await button(page, 'Formatta').tap();
-      await expect(status(page)).toHaveText('JSON non valido: controlla la riga 1, colonna 4.');
+    test('shows the message and the mistake, without opening the keyboard', async ({ page }) => {
+      await page.goto('/de/json/');
+      await text(page).fill(`[${'1,\n'.repeat(60)}1 2]`);
+      await text(page).evaluate((box) => (box.scrollTop = 0));
+      await button(page, 'Formatieren').tap();
+      await expect(status(page)).toHaveText('Ungültiges JSON: Prüfe Zeile 61, Spalte 3.');
+      await expect(status(page)).toBeInViewport({ ratio: 0.9 });
       await expect(text(page)).not.toBeFocused();
+      await expect(text(page)).toBeEditable();
+      expect(await text(page).evaluate((box) => box.scrollTop)).toBeGreaterThan(0);
     });
   });
 });

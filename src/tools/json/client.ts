@@ -22,7 +22,7 @@ const layout = (indent: number) => {
     return;
   }
   const lines = text.slice(0, result.error).split('\n');
-  editor.select(result.error);
+  editor.goTo(result.error);
   editor.message(
     result.error === text.length
       ? texts.incomplete
