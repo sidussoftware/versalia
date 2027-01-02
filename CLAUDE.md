@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Versalia is a static site of text tools that run in the browser, in five languages. It is built with Astro and TypeScript, without a UI framework, and shipped as one Docker image. Today it has two tools, the case converter and the text comparison; the design and the next steps are in `docs/superpowers/`.
+Versalia is a static site of text tools that run in the browser, in five languages. It is built with Astro and TypeScript, without a UI framework, and shipped as one Docker image. Today it has three tools, the case converter, the text comparison and the JSON formatter; the design and the next steps are in `docs/superpowers/`.
 
 It follows the shared standards in <https://github.com/sidussoftware/project-standards>, except where this file says otherwise; the Java, database and React parts do not apply.
 
@@ -20,7 +20,8 @@ It follows the shared standards in <https://github.com/sidussoftware/project-sta
 - Texts are typed by language, so a missing translation is a type error. Texts that a script needs go in `script`, in the tool's texts, and are read with `pageTexts()` at the moment of use, because changing language replaces them.
 - Changing language does not load a new page, to keep the text and the undo history. `shared/language.ts` fetches the translated page, copies the text and some attributes of the elements marked `data-t`, and sends a `translated` event for what a tool draws by itself. Mark every element that depends on the language, or it stays in the old one. If the two pages come from different versions of the site, nothing changes and a message appears.
 - A browser that goes back to a page restores the texts after the scripts have run, without an `input` event: read them again on `pageshow`.
-- Undo and redo of the converter are our own (`shared/history.ts`), because setting `.value` clears the browser's own history. Ctrl+Z is left to the browser while the user is typing.
+- `shared/Editor.astro` and `shared/editor.ts` are the text box with Copy, Undo, Redo and Clear, for tools that change a text. Undo and redo are our own (`shared/history.ts`), because setting `.value` clears the browser's own history. Ctrl+Z is left to the browser while the user is typing.
+- A formatter copies the tokens of the text and writes only new spacing: never parse and write values again, which changes long numbers and drops duplicate keys. JSON has no library because `jsonc-parser` takes 4.5 s for 0.3 MB.
 - The `titleCase` label must be unchanged by its own title case conversion. Tests check it, and that conversions stay fast on very long runs of punctuation and spaces: avoid regexes that backtrack.
 
 ## Serving
