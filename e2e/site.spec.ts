@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 import { LANGS } from '../src/shared/languages';
+import { layoutXml } from '../src/tools/xml/logic';
 
 // Every test also fails on page errors, blocked code and requests to other hosts.
 const test = base.extend<{ allowedErrors: RegExp[]; problems: void }>({
@@ -22,9 +23,10 @@ const test = base.extend<{ allowedErrors: RegExp[]; problems: void }>({
   ],
 });
 
-const PATHS = ['', 'text-case/', 'compare-text/', 'json/'];
+const PATHS = ['', 'text-case/', 'compare-text/', 'json/', 'xml/'];
 
 const text = (page: Page) => page.locator('#text');
+const status = (page: Page) => page.getByRole('status');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 test.describe('pages', () => {
@@ -320,7 +322,6 @@ test.describe('changing language', () => {
 
 test.describe('comparison', () => {
   const result = (page: Page) => page.locator('#result');
-  const status = (page: Page) => page.getByRole('status');
   const fill = async (page: Page, before: string, after: string) => {
     await page.locator('#before').fill(before);
     await page.locator('#after').fill(after);
@@ -464,7 +465,6 @@ test.describe('comparison', () => {
 });
 
 test.describe('JSON', () => {
-  const status = (page: Page) => page.getByRole('status');
   const COMPACT = '{"b":1.50,"a":[1,2]}';
   const FORMATTED = '{\n  "b": 1.50,\n  "a": [\n    1,\n    2\n  ]\n}';
 
@@ -547,6 +547,137 @@ test.describe('JSON', () => {
       await expect(text(page)).toBeEditable();
       expect(await text(page).evaluate((box) => box.scrollTop)).toBeGreaterThan(0);
     });
+  });
+});
+
+test.describe('XML', () => {
+  const COMPACT = '<a b="1"><c>x</c><d/><e>x <i>y</i></e></a>';
+  const FORMATTED = '<a b="1">\n  <c>x</c>\n  <d/>\n  <e>x <i>y</i></e>\n</a>';
+  const VALID = 'XML ben formato.';
+
+  test('formats, compacts and undoes', async ({ page }) => {
+    await page.goto('/it/xml/');
+    await text(page).fill(COMPACT);
+    await button(page, 'Formatta').click();
+    await expect(text(page)).toHaveValue(FORMATTED);
+    await expect(status(page)).toHaveText(VALID);
+    await button(page, 'Compatta').click();
+    await expect(text(page)).toHaveValue(COMPACT);
+    await button(page, 'Annulla').click();
+    await expect(text(page)).toHaveValue(FORMATTED);
+  });
+
+  test('points near the mistake and keeps the text', async ({ page }) => {
+    await page.goto('/it/xml/');
+    const wrong = '<a>\n  <b>x</a>\n</a>';
+    await text(page).fill(wrong);
+    await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText("C'è un errore nell'XML, vicino a riga 2, colonna 11.");
+    await expect(text(page)).toHaveValue(wrong);
+    expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.selectionStart)).toBe(14);
+    for (const other of [
+      '<a>',
+      '<a>x & y</a>',
+      '<a>&nbsp;</a>',
+      '<a b=1/>',
+      '<a/><b/>',
+      'x',
+      ' <?xml version="1.0"?><a/>',
+    ]) {
+      await text(page).fill(other);
+      await button(page, 'Compatta').click();
+      await expect(status(page)).toHaveText(/^C'è un errore nell'XML, vicino a riga 1, colonna \d+\.$/);
+      await expect(text(page)).toHaveValue(other);
+    }
+  });
+
+  test('accepts a text with its own parsererror', async ({ page }) => {
+    await page.goto('/it/xml/');
+    await text(page).fill('<r><parsererror>x</parsererror></r>');
+    await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText(VALID);
+  });
+
+  // The check of every test on requests and blocked code does the work here.
+  test('requests nothing named in the text', async ({ page }) => {
+    await page.goto('/it/xml/');
+    for (const other of [
+      '<?xml-stylesheet href="https://example.org/s.xsl" type="text/xsl"?><r/>',
+      '<!DOCTYPE r SYSTEM "https://example.org/r.dtd" [<!ENTITY e SYSTEM "https://example.org/e">]><r>&e;</r>',
+      `<html xmlns="http://www.w3.org/1999/xhtml"><head><script>throw 1</script><style>p{}</style>
+        <link rel="stylesheet" href="https://example.org/c.css"/></head><body onload="x()"><p style="color:red">a</p>
+        <img src="https://example.org/i.png"/><iframe src="https://example.org/f"/></body></html>`,
+      '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.org/i.svg"/></svg>',
+    ]) {
+      await text(page).fill(other);
+      await button(page, 'Formatta').click();
+      await expect(status(page)).toHaveText(VALID);
+    }
+    await page.waitForTimeout(300);
+  });
+
+  test('keeps the content that the browser reads', async ({ page }) => {
+    let seed = 7;
+    const random = (limit: number) => (seed = (seed * 16807) % 2147483647) % limit;
+    const pick = (...from: string[]) => from[random(from.length)];
+    const space = () => pick('', '', ' ', '\n', '\n\t ');
+    const note = () => pick('', '', '<!-- <b> & "\' -->', '<!--]]>-->', '<?p a="1>" <x> ?>');
+    const doctype = () =>
+      pick(
+        '<!DOCTYPE a [<!ENTITY e "v">]>',
+        '<!DOCTYPE a SYSTEM "x]>[.dtd" [ <!-- ]> \' --> <?p ]> " ?>\n<!ENTITY e \'>]"\'><!ELEMENT a ANY> ] >',
+      );
+    const words = () =>
+      pick('x', '\n y \n', '&amp;', '\u00a0', '😀', '\'"', '/>', '<![CDATA[ <b> ]]>', '<![CDATA[]]>', '&e;');
+    const element = (depth = 0): string => {
+      const name = pick('a', 'b', 'x-y', 'é');
+      const start = `<${name}${pick('', '', ' a=">"', ` b='"/>'`, ' a="x\ty" \n b = "1"', ' xml:space="preserve"')}`;
+      const kind = random(depth > 4 ? 3 : 7);
+      if (kind === 0) return `${start}/>`;
+      if (kind < 3) return `${start}>${kind === 1 ? space() : words()}</${name} >`;
+      const parts = Array.from({ length: 1 + random(4) }, () => space() + note() + element(depth + 1));
+      return `${start}>${parts.join(kind === 3 ? words() : '')}${space()}</${name}>`;
+    };
+    const samples = Array.from({ length: 3000 }, () => {
+      const start = pick('', '<?xml version="1.0"?>', '\ufeff<?xml version="1.0" encoding="UTF-8" ?>');
+      const before = [start, note(), doctype(), note(), element(), note(), ''].join(space());
+      return [before, layoutXml(before, 2), layoutXml(before, 0)];
+    });
+
+    await page.goto('/it/xml/');
+    const result = await page.evaluate((all) => {
+      const isBlank = (node: Node) => node.nodeType === Node.TEXT_NODE && !/[^ \t\r\n]/.test(node.nodeValue!);
+      const isText = (node: Node) => node.nodeType === Node.CDATA_SECTION_NODE || node.nodeType === Node.TEXT_NODE;
+      const dropLayout = (element: Element) => {
+        const nodes = [...element.childNodes];
+        if (element.getAttribute('xml:space') === 'preserve') return;
+        if (nodes.every(isText) || nodes.some((node) => isText(node) && !isBlank(node))) return;
+        nodes.filter(isBlank).forEach((node) => node.remove());
+        [...element.children].forEach(dropLayout);
+      };
+      const read = (xml: string) => {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        if (doc.getElementsByTagName('parsererror').length) return `error in ${xml}`;
+        dropLayout(doc.documentElement);
+        return new XMLSerializer().serializeToString(doc);
+      };
+      const wrong = all.filter(([before, ...after]) => after.some((xml) => read(xml) !== read(before)));
+      return {
+        wrong: wrong.slice(0, 3),
+        errors: all.filter(([before]) => read(before).startsWith('error')).slice(0, 3),
+      };
+    }, samples);
+    expect(result).toEqual({ wrong: [], errors: [] });
+  });
+
+  test('keeps the text when changing language', async ({ page }) => {
+    await page.goto('/it/xml/');
+    await text(page).fill(COMPACT);
+    await page.locator('#lang').selectOption('fr');
+    await expect(page).toHaveURL('/fr/xml/');
+    await button(page, 'Formater').click();
+    await expect(text(page)).toHaveValue(FORMATTED);
+    await expect(status(page)).toHaveText('XML bien formé.');
   });
 });
 
