@@ -1,0 +1,26 @@
+---
+import Editor from './Editor.astro';
+import type { Lang } from './languages';
+import { SHARED } from './texts';
+
+// The text box of a formatter, with its buttons, run by createFormatter() in formatter.ts.
+interface Props {
+  lang: Lang;
+  label: string;
+  placeholder: string;
+}
+
+const { lang, label, placeholder } = Astro.props;
+const t = SHARED[lang];
+---
+
+<div id="formatter">
+  <Editor {lang} {label} {placeholder}>
+    <button id="format" slot="actions" disabled data-t>
+      {t.format}
+    </button>
+    <button id="compact" slot="actions" disabled data-t>
+      {t.compact}
+    </button>
+  </Editor>
+</div>

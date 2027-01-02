@@ -6,8 +6,6 @@ export interface JsonTexts {
   description: string;
   input: string;
   placeholder: string;
-  format: string;
-  compact: string;
   /** Read by the browser script. */
   script: {
     valid: string;
@@ -25,8 +23,6 @@ export const JSON_TEXTS: Record<Lang, JsonTexts> = {
       "Rendi leggibile un JSON, compattalo o trova l'errore. Numeri, chiavi e testi restano come sono. Gratis, e tutto resta nel tuo browser.",
     input: 'Testo JSON',
     placeholder: 'Incolla qui il JSON',
-    format: 'Formatta',
-    compact: 'Compatta',
     script: {
       valid: 'JSON valido.',
       invalid: 'JSON non valido: controlla la riga {line}, colonna {column}.',
@@ -40,8 +36,6 @@ export const JSON_TEXTS: Record<Lang, JsonTexts> = {
       'Make JSON readable, compact it or find the mistake. Numbers, keys and texts stay as they are. Free, and everything stays in your browser.',
     input: 'JSON text',
     placeholder: 'Paste the JSON here',
-    format: 'Format',
-    compact: 'Compact',
     script: {
       valid: 'Valid JSON.',
       invalid: 'Invalid JSON: check line {line}, column {column}.',
@@ -55,8 +49,6 @@ export const JSON_TEXTS: Record<Lang, JsonTexts> = {
       'Haz legible un JSON, compáctalo o encuentra el error. Números, claves y textos quedan como están. Gratis, y todo se queda en tu navegador.',
     input: 'Texto JSON',
     placeholder: 'Pega aquí el JSON',
-    format: 'Formatear',
-    compact: 'Compactar',
     script: {
       valid: 'JSON válido.',
       invalid: 'JSON no válido: revisa la línea {line}, columna {column}.',
@@ -70,8 +62,6 @@ export const JSON_TEXTS: Record<Lang, JsonTexts> = {
       "Rendez un JSON lisible, compactez-le ou trouvez l'erreur. Nombres, clés et textes restent tels quels. Gratuit, et tout reste dans votre navigateur.",
     input: 'Texte JSON',
     placeholder: 'Collez le JSON ici',
-    format: 'Formater',
-    compact: 'Compacter',
     script: {
       valid: 'JSON valide.',
       invalid: 'JSON non valide : vérifiez la ligne {line}, colonne {column}.',
@@ -85,8 +75,6 @@ export const JSON_TEXTS: Record<Lang, JsonTexts> = {
       'Mach JSON lesbar, komprimiere es oder finde den Fehler. Zahlen, Schlüssel und Texte bleiben, wie sie sind. Kostenlos, und alles bleibt in deinem Browser.',
     input: 'JSON-Text',
     placeholder: 'JSON hier einfügen',
-    format: 'Formatieren',
-    compact: 'Komprimieren',
     script: {
       valid: 'Gültiges JSON.',
       invalid: 'Ungültiges JSON: Prüfe Zeile {line}, Spalte {column}.',

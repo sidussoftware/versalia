@@ -8,6 +8,8 @@ export interface SharedTexts {
   undo: string;
   redo: string;
   clear: string;
+  format: string;
+  compact: string;
   copied: string;
   copyFailed: string;
   privacy: string;
@@ -32,6 +34,8 @@ export const SHARED: Record<Lang, SharedTexts> = {
     undo: 'Annulla',
     redo: 'Ripeti',
     clear: 'Cancella',
+    format: 'Formatta',
+    compact: 'Compatta',
     copied: 'Testo copiato.',
     copyFailed: 'Copia non riuscita: il testo è selezionato, premi Ctrl+C o Cmd+C.',
     privacy: 'Il testo viene elaborato nel tuo browser e non viene inviato a nessun server.',
@@ -59,6 +63,8 @@ Ultimo aggiornamento: 29 dicembre 2026.`,
     undo: 'Undo',
     redo: 'Redo',
     clear: 'Clear',
+    format: 'Format',
+    compact: 'Compact',
     copied: 'Text copied.',
     copyFailed: 'Could not copy: the text is selected, press Ctrl+C or Cmd+C.',
     privacy: 'Your text is processed in your browser and is not sent to any server.',
@@ -87,6 +93,8 @@ Last updated: 29 December 2026.`,
     undo: 'Deshacer',
     redo: 'Rehacer',
     clear: 'Borrar',
+    format: 'Formatear',
+    compact: 'Compactar',
     copied: 'Texto copiado.',
     copyFailed: 'No se pudo copiar: el texto está seleccionado, pulsa Ctrl+C o Cmd+C.',
     privacy: 'El texto se procesa en tu navegador y no se envía a ningún servidor.',
@@ -115,6 +123,8 @@ Tus derechos: puedes solicitar el acceso, la rectificación, la supresión o la 
     undo: 'Annuler',
     redo: 'Rétablir',
     clear: 'Effacer',
+    format: 'Formater',
+    compact: 'Compacter',
     copied: 'Texte copié.',
     copyFailed: 'Échec de la copie : le texte est sélectionné, appuyez sur Ctrl+C ou Cmd+C.',
     privacy: "Le texte est traité dans votre navigateur et n'est envoyé à aucun serveur.",
@@ -143,6 +153,8 @@ Dernière mise à jour : 29 décembre 2026.`,
     undo: 'Rückgängig',
     redo: 'Wiederholen',
     clear: 'Löschen',
+    format: 'Formatieren',
+    compact: 'Komprimieren',
     copied: 'Text kopiert.',
     copyFailed: 'Kopieren fehlgeschlagen: Der Text ist markiert, drücke Strg+C oder Cmd+C.',
     privacy: 'Der Text wird in deinem Browser verarbeitet und an keinen Server gesendet.',
