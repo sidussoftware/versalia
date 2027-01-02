@@ -144,36 +144,7 @@ Site errors, on B: `docker compose logs`, in the folder of `compose.yaml`. Visit
 | Problem | Likely cause |
 |---|---|
 | 502 Bad Gateway | A cannot reach B: check the IP, the port and that the container is running (`docker compose ps` on B). Do not use `localhost` in NPM. |
-| `denied` or `unauthorized` while pulling the image | The image is not public: see [One-time steps](#one-time-steps-for-sidussoftware) |
 | `cannot assign requested address` | The IP in `.env` is not B's |
-| `port is already allocated` or `address already in use` | The port is taken, maybe by the old version of the site: stop that, or choose another port in `.env` and change it in NPM |
-| 403 or 404 on every page after `git pull` in `/opt/versalia` | The old setup no longer works with the new files: see [Moving from the old setups](#moving-from-the-old-setups) |
+| `port is already allocated` or `address already in use` | The port is taken: choose another port in `.env` and change it in NPM |
 | Certificate not issued | DNS not updated yet, or port 80 not forwarded to A |
 | **Copy** does not work | The site is open over HTTP: turn on **Force SSL** in NPM |
-
-## Moving from the old setups
-
-Until January 2027 the site was installed in one of two ways. The address and port stay the same, so nothing changes in NPM. The site is offline for a few seconds. Download the new image first, to keep that short:
-
-```bash
-docker pull ghcr.io/sidussoftware/versalia:latest
-```
-
-**If you use a clone in `/opt/versalia`,** do not run `git pull` there: it removes the files that the running site serves, and visitors get a 403 or 404 error. If you already did, the steps are the same.
-
-1. In `/opt/versalia`, run `docker compose down`.
-2. [Install](#install) the site in a new folder.
-3. Delete `/opt/versalia` when the new site works.
-
-**If you use the automatic deploy in `/srv/apps/versalia`,** work in that folder:
-
-1. Write down the values of `PRIVATE_IP` and `APP_PORT` in `.env`.
-2. Run `docker compose down`.
-3. Delete `docker-compose.yml`, `deploy.sh`, `.deploy-history` and `.env`.
-4. [Install](#install) in the same folder. In the new `.env`, `VERSALIA_IP` takes the value of `PRIVATE_IP`, and `VERSALIA_PORT` that of `APP_PORT`.
-
-### One-time steps for sidussoftware
-
-1. **Make the image public:** on GitHub, open the `versalia` package of the organization, then *Package settings → Change visibility → Public*. Until then, every server needs a login to `ghcr.io`.
-2. **Move the server** as above.
-3. **Remove the old access:** delete the `DEPLOY_*` secrets and variables in *Settings → Secrets and variables → Actions*, and remove the project's deploy key from the `jump` user on A and from `appsvc` on B.
