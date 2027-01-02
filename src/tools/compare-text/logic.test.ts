@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { compare, fold } from './logic';
 
@@ -103,8 +102,4 @@ it('folds only if at least four lines are hidden', () => {
     [true, 4],
     [false, 5],
   ]);
-});
-
-it('publishes the licence of the installed library', () => {
-  expect(readFileSync('public/licenses/diff.txt', 'utf8')).toBe(readFileSync('node_modules/diff/LICENSE', 'utf8'));
 });

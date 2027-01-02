@@ -81,7 +81,7 @@ On an error the text stays untouched, and a message gives the line and, when kno
 | TOML | `toml-eslint-parser` (about 10 KB compressed) | Our own, on that parser's tokens | The Prettier plugin 2.x weighs about 10 MB compressed, 4.x needs WebAssembly, which our security policy blocks |
 
 - **XML:** an element that mixes text and tags, `xml:space="preserve"`, CDATA and comments keep their content exactly. Only whitespace between tags is rewritten. The line number comes from the browser's error message: if it cannot be read, show the message without it.
-- **TOML:** one space around `=`, no trailing spaces, at most one blank line in a row, arrays over several lines indented. Values, strings and comments are copied as written, and lines with content are never joined or split.
+- **TOML:** one space around `=`, no trailing spaces, at most one blank line in a row, arrays and inline tables over several lines indented, everything else at the margin **(call)**. Values, strings and comments are copied as written, and lines with content are never joined or split.
 
 ## Code
 
