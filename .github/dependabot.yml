@@ -6,8 +6,10 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
-    # Why these two are held back: see CLAUDE.md.
+    # Why these are held back: see CLAUDE.md.
     ignore:
       - dependency-name: typescript
         versions: ['>=6.1']
       - dependency-name: '@playwright/test'
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
