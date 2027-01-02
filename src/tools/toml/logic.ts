@@ -12,9 +12,10 @@ export function layoutToml(text: string): Layout {
   const source = text.replace(/^\ufeff/, '');
   let parsed;
   try {
-    parsed = parseTOML(source);
+    // Without a final line break, the library loses a 0 or a digit after a date at the very end.
+    parsed = parseTOML(source + '\n');
   } catch (e) {
-    if (e instanceof ParseError) return { error: e.index + text.length - source.length };
+    if (e instanceof ParseError) return { error: Math.min(e.index, source.length) + text.length - source.length };
     // The stack is full: Firefox has its own error for it.
     if (e instanceof RangeError || (e as Error).name === 'InternalError') return { tooLong: true };
     throw e;
@@ -45,5 +46,7 @@ export function layoutToml(text: string): Layout {
     previous = part;
     end = range[1];
   }
+  // Another mistake of this kind in the library must not change the data.
+  if (output.replace(/\s/g, '') !== source.replace(/\s/g, '')) throw new Error('The layout lost a part of the text');
   return { text: output + (source.includes('\n', end) ? '\n' : '') };
 }
