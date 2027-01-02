@@ -17,6 +17,7 @@ export interface SharedTexts {
   contact: string;
   policy: string;
   languageFailed: string;
+  formatFailed: string;
   menu: string;
   listTitle: string;
   listDescription: string;
@@ -52,6 +53,7 @@ I tuoi diritti: puoi chiedere accesso, rettifica, cancellazione o limitazione de
 Ultimo aggiornamento: 29 dicembre 2026.`,
     languageFailed:
       'Cambio lingua non riuscito: controlla la connessione. Se non basta, copia il testo e ricarica la pagina.',
+    formatFailed: 'Formattazione non riuscita: il testo ha un errore o un valore troppo lungo.',
   },
   en: {
     menu: 'Tools',
@@ -81,6 +83,7 @@ Your rights: you can ask to access, correct, delete or restrict your data, objec
 Last updated: 29 December 2026.`,
     languageFailed:
       'Could not change language: check your connection. If that does not help, copy your text and reload the page.',
+    formatFailed: 'Could not format: the text has a mistake or a value that is too long.',
   },
   es: {
     menu: 'Herramientas',
@@ -111,6 +114,7 @@ Tus derechos: puedes solicitar el acceso, la rectificación, la supresión o la 
 Última actualización: 29 de diciembre de 2026.`,
     languageFailed:
       'No se pudo cambiar el idioma: comprueba la conexión. Si no basta, copia el texto y recarga la página.',
+    formatFailed: 'No se pudo formatear: el texto tiene un error o un valor demasiado largo.',
   },
   fr: {
     menu: 'Outils',
@@ -141,6 +145,7 @@ Vos droits : vous pouvez demander l'accès, la rectification, l'effacement ou la
 Dernière mise à jour : 29 décembre 2026.`,
     languageFailed:
       'Impossible de changer de langue : vérifiez votre connexion. Si cela ne suffit pas, copiez votre texte et rechargez la page.',
+    formatFailed: 'Échec du formatage : le texte contient une erreur ou une valeur trop longue.',
   },
   de: {
     menu: 'Werkzeuge',
@@ -171,5 +176,6 @@ Deine Rechte: Du kannst Auskunft, Berichtigung, Löschung oder Einschränkung de
 Letzte Aktualisierung: 29. Dezember 2026.`,
     languageFailed:
       'Die Sprache konnte nicht geändert werden: Prüfe die Verbindung. Wenn das nicht hilft, kopiere deinen Text und lade die Seite neu.',
+    formatFailed: 'Formatieren fehlgeschlagen: Der Text enthält einen Fehler oder einen zu langen Wert.',
   },
 };

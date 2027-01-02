@@ -6,10 +6,7 @@ import { TOML_TEXTS } from './texts';
 interface Props {
   lang: Lang;
 }
-
-const { lang } = Astro.props;
-const t = TOML_TEXTS[lang];
 ---
 
-<Formatter {lang} label={t.input} placeholder={t.placeholder} compact={false} />
+<Formatter lang={Astro.props.lang} texts={TOML_TEXTS} compact={false} />
 <script src="./client.ts"></script>

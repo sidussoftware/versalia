@@ -61,6 +61,8 @@ test.describe('pages', () => {
     expect((await request.get('/it/')).headers()['cache-control']).toBe('no-cache');
     const font = await request.get('/fonts/figtree-latin-wght-normal.woff2');
     expect(font.headers()['cache-control']).toBe('max-age=2592000');
+    const [script] = /\/_astro\/[^"]+\.js/.exec(await (await request.get('/it/')).text())!;
+    expect((await request.get(script)).headers()['cache-control']).toBe('max-age=2592000');
   });
 
   test('gives each page its own addresses for search engines', async ({ request, baseURL }) => {
@@ -303,6 +305,8 @@ test.describe('changing language', () => {
       test.use({ allowedErrors: [/Failed to load resource/] });
 
       test('changes nothing and says so', async ({ page }) => {
+        // On a phone the message is far below the menu.
+        await page.setViewportSize({ width: 390, height: 664 });
         await page.goto('/it/text-case/');
         await page.route('**/en/text-case/', (route) => (answer ? route.fulfill(answer) : route.abort()));
         await text(page).fill('ciao');
@@ -310,6 +314,7 @@ test.describe('changing language', () => {
         await expect(page.getByRole('status')).toHaveText(
           'Cambio lingua non riuscito: controlla la connessione. Se non basta, copia il testo e ricarica la pagina.',
         );
+        await expect(page.getByRole('status')).toBeInViewport();
         await expect(text(page)).toHaveValue('ciao');
         await expect(language(page)).toHaveValue('it');
         await expect(page).toHaveURL('/it/text-case/');
@@ -579,9 +584,10 @@ test.describe('XML', () => {
     await expect(status(page)).toHaveText(/^C'è un errore nell'XML, vicino a riga 2, colonna 1[01]\.$/);
     await expect(text(page)).toHaveValue(wrong);
     expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.selectionStart)).toBeGreaterThan(12);
-    // An emoji is one character for the parser and two for the text box.
+    // An emoji is one character for the parser and two for the text box and for our columns.
     await text(page).fill('<a>😀😀 & x</a>');
     await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText("C'è un errore nell'XML, vicino a riga 1, colonna 10.");
     expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.selectionStart)).toBe(9);
     for (const other of [
       '<a>',
@@ -685,16 +691,6 @@ test.describe('XML', () => {
     }, samples);
     expect(result).toEqual({ wrong: [], errors: [] });
   });
-
-  test('keeps the text when changing language', async ({ page }) => {
-    await page.goto('/it/xml/');
-    await text(page).fill(COMPACT);
-    await page.locator('#lang').selectOption('fr');
-    await expect(page).toHaveURL('/fr/xml/');
-    await button(page, 'Formater').click();
-    await expect(text(page)).toHaveValue(FORMATTED);
-    await expect(status(page)).toHaveText('XML bien formé.');
-  });
 });
 
 test.describe('TOML', () => {
@@ -724,26 +720,21 @@ test.describe('TOML', () => {
     await expect(status(page)).toHaveText('TOML incompleto: manca qualcosa alla fine.');
   });
 
-  test('says when a string is too long', async ({ page }) => {
-    await page.goto('/it/toml/');
-    await text(page).evaluate((box: HTMLTextAreaElement) => {
-      box.value = `a="${'x'.repeat(2_000_000)}"`;
-      box.dispatchEvent(new Event('input'));
-    });
-    await button(page, 'Formatta').click();
-    await expect(status(page)).toHaveText('Un valore è troppo lungo per essere controllato.');
-    expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.value.slice(0, 4))).toBe('a="x');
-  });
+  test.describe('when the checker fails on a very long string', () => {
+    test.use({ allowedErrors: [/Maximum call stack size exceeded/] });
 
-  test('keeps the text when changing language', async ({ page }) => {
-    await page.goto('/it/toml/');
-    await text(page).fill('a=1');
-    await page.locator('#lang').selectOption('es');
-    await expect(page).toHaveURL('/es/toml/');
-    await expect(text(page)).toHaveValue('a=1');
-    await button(page, 'Formatear').click();
-    await expect(text(page)).toHaveValue('a = 1');
-    await expect(status(page)).toHaveText('TOML válido.');
+    test('keeps the text and says so', async ({ page }) => {
+      await page.goto('/it/toml/');
+      await text(page).evaluate((box: HTMLTextAreaElement) => {
+        box.value = `a="${'x'.repeat(2_000_000)}"`;
+        box.dispatchEvent(new Event('input'));
+      });
+      await button(page, 'Formatta').click();
+      await expect(status(page)).toHaveText(
+        'Formattazione non riuscita: il testo ha un errore o un valore troppo lungo.',
+      );
+      expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.value.slice(0, 4))).toBe('a="x');
+    });
   });
 });
 

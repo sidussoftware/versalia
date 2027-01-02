@@ -17,8 +17,11 @@ interface Props {
 // data-t marks what changes with the language: shared/language.ts copies it from the translated page.
 const { lang, title, description, path, scriptTexts } = Astro.props;
 const t = SHARED[lang];
-const { copied, copyFailed, languageFailed } = t;
-const json = JSON.stringify({ copied, copyFailed, languageFailed, ...scriptTexts }).replaceAll('<', '\\u003c');
+const { copied, copyFailed, languageFailed, formatFailed } = t;
+const json = JSON.stringify({ copied, copyFailed, languageFailed, formatFailed, ...scriptTexts }).replaceAll(
+  '<',
+  '\\u003c',
+);
 // nginx.conf replaces SITE_HOST with the real domain: search engines need full addresses.
 const url = (l: string) => `https://SITE_HOST/${l}/${path}`;
 ---

@@ -1,7 +1,5 @@
 import { ParseError, parseTOML } from 'toml-eslint-parser';
-
-/** error: where the first mistake is. tooLong: one string is too long for the library. */
-export type Layout = { text: string } | { error: number } | { tooLong: true };
+import type { Layout } from '../../shared/formatter';
 
 /**
  * Checks TOML and writes it again with new spacing: the tokens and the comments are copied, so the data cannot change.
@@ -16,8 +14,6 @@ export function layoutToml(text: string): Layout {
     parsed = parseTOML(source + '\n');
   } catch (e) {
     if (e instanceof ParseError) return { error: Math.min(e.index, source.length) + text.length - source.length };
-    // The stack is full: Firefox has its own error for it.
-    if (e instanceof RangeError || (e as Error).name === 'InternalError') return { tooLong: true };
     throw e;
   }
 

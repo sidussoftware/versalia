@@ -1,21 +1,7 @@
+import type { FormatterTexts } from '../../shared/formatter';
 import type { Lang } from '../../shared/languages';
 
-export interface JsonTexts {
-  name: string;
-  title: string;
-  description: string;
-  input: string;
-  placeholder: string;
-  /** Read by the browser script. */
-  script: {
-    valid: string;
-    /** Contains {line} and {column}. */
-    invalid: string;
-    incomplete: string;
-  };
-}
-
-export const JSON_TEXTS: Record<Lang, JsonTexts> = {
+export const JSON_TEXTS: Record<Lang, FormatterTexts> = {
   it: {
     name: 'Formatta JSON',
     title: 'Formatta e controlla JSON',

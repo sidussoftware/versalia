@@ -1,21 +1,7 @@
+import type { FormatterTexts } from '../../shared/formatter';
 import type { Lang } from '../../shared/languages';
 
-export interface XmlTexts {
-  name: string;
-  title: string;
-  description: string;
-  input: string;
-  placeholder: string;
-  /** Read by the browser script. */
-  script: {
-    valid: string;
-    /** Contains {line} and {column}. */
-    invalid: string;
-    invalidNowhere: string;
-  };
-}
-
-export const XML_TEXTS: Record<Lang, XmlTexts> = {
+export const XML_TEXTS: Record<Lang, FormatterTexts> = {
   it: {
     name: 'Formatta XML',
     title: 'Formatta e controlla XML',
@@ -26,7 +12,7 @@ export const XML_TEXTS: Record<Lang, XmlTexts> = {
     script: {
       valid: 'XML ben formato.',
       invalid: "C'è un errore nell'XML, vicino a riga {line}, colonna {column}.",
-      invalidNowhere: "C'è un errore nell'XML.",
+      incomplete: null,
     },
   },
   en: {
@@ -39,7 +25,7 @@ export const XML_TEXTS: Record<Lang, XmlTexts> = {
     script: {
       valid: 'Well-formed XML.',
       invalid: 'There is a mistake in the XML, near line {line}, column {column}.',
-      invalidNowhere: 'There is a mistake in the XML.',
+      incomplete: null,
     },
   },
   es: {
@@ -52,7 +38,7 @@ export const XML_TEXTS: Record<Lang, XmlTexts> = {
     script: {
       valid: 'XML bien formado.',
       invalid: 'Hay un error en el XML, cerca de la línea {line}, columna {column}.',
-      invalidNowhere: 'Hay un error en el XML.',
+      incomplete: null,
     },
   },
   fr: {
@@ -65,7 +51,7 @@ export const XML_TEXTS: Record<Lang, XmlTexts> = {
     script: {
       valid: 'XML bien formé.',
       invalid: 'Il y a une erreur dans le XML, vers la ligne {line}, colonne {column}.',
-      invalidNowhere: 'Il y a une erreur dans le XML.',
+      incomplete: null,
     },
   },
   de: {
@@ -78,7 +64,7 @@ export const XML_TEXTS: Record<Lang, XmlTexts> = {
     script: {
       valid: 'Wohlgeformtes XML.',
       invalid: 'Das XML enthält einen Fehler, etwa in Zeile {line}, Spalte {column}.',
-      invalidNowhere: 'Das XML enthält einen Fehler.',
+      incomplete: null,
     },
   },
 };

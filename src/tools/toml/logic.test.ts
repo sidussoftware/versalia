@@ -150,7 +150,3 @@ it('is fast on large texts', () => {
   expect('text' in layoutToml(text)).toBe(true);
   expect(performance.now() - start).toBeLessThan(2000);
 });
-
-it('says when a string is too long', () => {
-  expect(layoutToml(`a = "${'x'.repeat(2_000_000)}"`)).toEqual({ tooLong: true });
-});

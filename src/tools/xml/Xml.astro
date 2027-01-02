@@ -6,10 +6,7 @@ import { XML_TEXTS } from './texts';
 interface Props {
   lang: Lang;
 }
-
-const { lang } = Astro.props;
-const t = XML_TEXTS[lang];
 ---
 
-<Formatter {lang} label={t.input} placeholder={t.placeholder} />
+<Formatter lang={Astro.props.lang} texts={XML_TEXTS} />
 <script src="./client.ts"></script>
