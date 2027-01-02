@@ -575,6 +575,10 @@ test.describe('XML', () => {
     await expect(status(page)).toHaveText("C'è un errore nell'XML, vicino a riga 2, colonna 11.");
     await expect(text(page)).toHaveValue(wrong);
     expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.selectionStart)).toBe(14);
+    // An emoji is one character for the parser and two for the text box.
+    await text(page).fill('<a>😀😀 & x</a>');
+    await button(page, 'Formatta').click();
+    expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.selectionStart)).toBe(9);
     for (const other of [
       '<a>',
       '<a>x & y</a>',
@@ -634,7 +638,7 @@ test.describe('XML', () => {
       const start = `<${name}${pick('', '', ' a=">"', ` b='"/>'`, ' a="x\ty" \n b = "1"', ' xml:space="preserve"')}`;
       const kind = random(depth > 4 ? 3 : 7);
       if (kind === 0) return `${start}/>`;
-      if (kind < 3) return `${start}>${kind === 1 ? space() : words()}</${name} >`;
+      if (kind < 3) return `${start}>${kind === 1 ? space() + note() + space() : words()}</${name} >`;
       const parts = Array.from({ length: 1 + random(4) }, () => space() + note() + element(depth + 1));
       return `${start}>${parts.join(kind === 3 ? words() : '')}${space()}</${name}>`;
     };
@@ -651,7 +655,7 @@ test.describe('XML', () => {
       const dropLayout = (element: Element) => {
         const nodes = [...element.childNodes];
         if (element.getAttribute('xml:space') === 'preserve') return;
-        if (nodes.every(isText) || nodes.some((node) => isText(node) && !isBlank(node))) return;
+        if (!element.children.length || nodes.some((node) => isText(node) && !isBlank(node))) return;
         nodes.filter(isBlank).forEach((node) => node.remove());
         [...element.children].forEach(dropLayout);
       };

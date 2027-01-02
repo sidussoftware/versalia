@@ -21,6 +21,7 @@ createFormatter((text, indent) => {
   const lastLine = lines.at(-1)!;
   return {
     error: texts.invalid.replace('{line}', String(place.line)).replace('{column}', String(place.column)),
-    position: lines.join('\n').length - lastLine.length + Math.min(place.column - 1, lastLine.length),
+    // The parser counts whole characters, the text box counts an emoji as two.
+    position: lines.join('\n').length - lastLine.length + [...lastLine].slice(0, place.column - 1).join('').length,
   };
 });

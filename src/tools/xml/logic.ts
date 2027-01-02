@@ -30,7 +30,7 @@ export function layoutXml(text: string, indent: number): string {
       if (copy || !hasTags) copied.set(start, i);
     } else if (parent && kind === 'text') {
       parent.copy = true;
-    } else if (parent && kind !== 'space') {
+    } else if (parent && kind !== 'space' && !/^<[!?]/.test(tokens[i])) {
       parent.hasTags = true;
     }
     if (kind === 'open') open.push({ start: i, copy: PRESERVE.test(tokens[i]), hasTags: false });
@@ -53,9 +53,10 @@ export function layoutXml(text: string, indent: number): string {
 
 /**
  * Line and column, from 1, in the message of a browser's XML parser.
- * Firefox writes it in the language of the browser: there, look for a line with two numbers and a colon.
+ * Chromium can put warnings before the error. Firefox writes in the language of the browser:
+ * there, look for a line with two numbers and a colon.
  */
 export function errorPlace(message: string): { line: number; column: number } | undefined {
-  const match = /line (\d+) at column (\d+)|\n\D*(\d+)\D+(\d+):/.exec(message);
+  const match = /error on line (\d+) at column (\d+)|\n\D*(\d+)\D+(\d+)\s*:/.exec(message);
   return match ? { line: Number(match[1] ?? match[3]), column: Number(match[2] ?? match[4]) } : undefined;
 }

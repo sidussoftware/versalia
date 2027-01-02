@@ -26,6 +26,8 @@ const COPIED = [
   `<!-- <b>\n  "' -->`,
   '<?p a="1>" <b> ?>',
   '<p></p >',
+  '<p> <!-- c --> </p>',
+  '<p><?p?></p>',
 ];
 
 it('formats', () => {
@@ -37,9 +39,9 @@ it('compacts', () => {
 });
 
 it.each(COPIED)('copies %j as it is', (part) => {
-  const text = `<r>\n <q> ${part} </q><q/>\n</r>`;
-  expect(layoutXml(text, 2)).toBe(`<r>\n  <q>\n    ${part}\n  </q>\n  <q/>\n</r>`);
-  expect(layoutXml(text, 0)).toBe(`<r><q>${part}</q><q/></r>`);
+  const text = `<r>\n <q> ${part} <s/></q><q/>\n</r>`;
+  expect(layoutXml(text, 2)).toBe(`<r>\n  <q>\n    ${part}\n    <s/>\n  </q>\n  <q/>\n</r>`);
+  expect(layoutXml(text, 0)).toBe(`<r><q>${part}<s/></q><q/></r>`);
 });
 
 it('copies a DOCTYPE as it is', () => {
@@ -88,6 +90,14 @@ it.each([
   [
     'Errore interpretazione XML: tag non corrispondente.\nIndirizzo: https://example.org/\nLinea numero 1, colonna 8:',
     { line: 1, column: 8 },
+  ],
+  [
+    'Erreur d’analyse XML : balise non correspondante.\nEmplacement : https://example.org/\nNuméro de ligne 2, Colonne 11\u00a0:',
+    { line: 2, column: 11 },
+  ],
+  [
+    'warning on line 1 at column 26: xmlns: URI x is not absolute\nerror on line 4 at column 11: Opening and ending tag mismatch',
+    { line: 4, column: 11 },
   ],
   ['something else', undefined],
 ])('reads the place in %j', (message, place) => {
