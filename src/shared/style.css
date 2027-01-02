@@ -271,6 +271,10 @@ textarea {
   resize: vertical;
 }
 
+#formatter #text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+}
 #bar {
   display: flex;
   flex-wrap: wrap;

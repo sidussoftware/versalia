@@ -1,0 +1,15 @@
+---
+import Formatter from '../../shared/Formatter.astro';
+import type { Lang } from '../../shared/languages';
+import { XML_TEXTS } from './texts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = XML_TEXTS[lang];
+---
+
+<Formatter {lang} label={t.input} placeholder={t.placeholder} />
+<script src="./client.ts"></script>
