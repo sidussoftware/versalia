@@ -114,12 +114,12 @@ e2e/                browser tests
 Decided by the owner: a Docker image, and no deploy from GitHub for now. Reading of it **(call)**: GitHub still builds and publishes the image, but never connects to the server.
 
 - **Image:** the Dockerfile builds the site with Node, then copies only the result into nginx, with `nginx.conf` and the health check inside. Everything needed is in the image.
-- **Publishing:** after the tests pass on `main`, GitHub publishes `ghcr.io/sidussoftware/versalia` as `latest` and with the commit id. It needs no secrets of ours.
+- **Publishing:** after the tests pass on `main`, GitHub publishes `ghcr.io/sidussoftware/versalia` as `latest` and with the version, when `package.json` has a new one. It needs no secrets of ours.
 - **Public image (call):** the repository is already public, so the image can be too, and no server needs a login. Today it is not: the owner changes this once, in the package settings on GitHub.
 - **One Compose file** for everybody, `compose.yaml`, with the image, the IP and port from `.env`, and log limits. `deploy/` goes away, and so does the choice between options A and B.
 - **Install:** download `compose.yaml`, write the IP in `.env`, run `docker compose up -d`.
 - **Update:** `docker compose pull && docker compose up -d`, when the owner decides.
-- **Go back:** set `VERSALIA_TAG` in `.env` to an earlier commit id and run `docker compose up -d`.
+- **Go back:** set `VERSALIA_TAG` in `.env` to an earlier version and run `docker compose up -d`.
 - **What is lost:** merging no longer updates the site, and there is no automatic return to the previous version if the new one fails.
 - **Removed from the workflow:** the SSH deploy. Afterwards the owner deletes the `DEPLOY_*` secrets and variables on GitHub, and removes the deploy key from both servers.
 - **Moving the current server and existing copies:** `DEPLOY.md` explains it once. Stop the old container first, because the port is the same; the site is offline for a few seconds.

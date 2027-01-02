@@ -1,13 +1,12 @@
 name: CI
 
 # Pull requests and main: run every check, including the browser tests against the real image.
-# main: then publish the image. Nothing connects to a server: see DEPLOY.md to update one.
+# main: then, if package.json has a new version, publish its image and its release.
+# Nothing connects to a server: see DEPLOY.md to update one.
 on:
   push:
     branches: [main]
   pull_request:
-  # By hand: build again to pick up security fixes of the base image.
-  workflow_dispatch:
 
 # One run at a time for each branch, so an older commit cannot publish "latest" after a newer one.
 concurrency:
@@ -39,27 +38,51 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
 
+  # Does nothing if the version in package.json already has a release.
   publish:
     needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
+      contents: write # the release and its tag
       packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Look for a new version
+        id: version
+        run: |
+          tag="v$(jq -r .version package.json)"
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "$tag" <<< "$releases"; then
+            echo "$tag is already published"
+          else
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: steps.version.outputs.tag
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       # Built again from the same commit: this way pull requests never have a permission to publish.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        if: steps.version.outputs.tag
         with:
           context: .
           push: true
           tags: |
             ghcr.io/sidussoftware/versalia:latest
-            ghcr.io/sidussoftware/versalia:${{ github.sha }}
+            ghcr.io/sidussoftware/versalia:${{ steps.version.outputs.tag }}
+      # Last, so that a release always has its image. If a step fails, run the job again.
+      - name: Create the release
+        if: steps.version.outputs.tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # The first section of the changelog, without its title: a test checks that it is the one of this version.
+          awk '/^## /{ n++; next } n == 1' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

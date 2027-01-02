@@ -55,6 +55,10 @@ To add a tool, create its folder and add it to `src/tools/index.ts`, which makes
 
 To add a language, add it to `src/shared/languages.ts`: `npm run typecheck` then lists every text that is missing.
 
+## Versions
+
+[CHANGELOG.md](CHANGELOG.md) lists what changes in each version. A merge into `main` with a new version in `package.json` publishes the image and a [release](https://github.com/sidussoftware/versalia/releases).
+
 ## Privacy notice
 
 The notice at the bottom of each page names sidussoftware. If you host your own copy, change the contact in `src/shared/Page.astro`, check that the text in `src/shared/texts.ts` matches your server, and build your own image with `docker build`.

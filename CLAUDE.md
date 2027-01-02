@@ -36,7 +36,8 @@ It follows the shared standards in <https://github.com/sidussoftware/project-sta
 
 ## Release
 
-- Every push to `main`, or a run started by hand, runs all the checks and publishes the image as `latest` and with the commit id. GitHub never connects to a server: the owner updates it by hand (`DEPLOY.md`).
+- The version is in `package.json`. To release, in the pull request: `npm version <major|minor|patch> --no-git-tag-version` and a new section at the top of `CHANGELOG.md`, written for users. Patch: fixes, also those of the base image, which only a new version picks up. Minor: something new, such as a tool. Major: addresses that change, or work by hand on the server.
+- Every push to `main` runs all the checks. If the version has no release yet, it publishes the image as `latest` and, for example, `v1.0.0`, then creates the tag and the release. Never create them by hand. GitHub never connects to a server: the owner updates it by hand (`DEPLOY.md`).
 - TypeScript stays below 6.1 until `typescript-eslint` supports newer versions. `@playwright/test` is pinned to the version whose browser is installed in Claude's cloud sessions. `@types/node` has the same major version as `.nvmrc`.
 
 ## Privacy notice
