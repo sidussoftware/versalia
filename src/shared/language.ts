@@ -1,5 +1,5 @@
 import type { Lang } from './languages';
-import { pageTexts, type CommonTexts } from './page-texts';
+import { pageTexts, showMessage, type CommonTexts } from './page-texts';
 
 const ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'href', 'content'];
 const translated = (page: Document) => [...page.querySelectorAll('[data-t]')];
@@ -11,9 +11,6 @@ const version = (page: Document) =>
 // the same page in the new language, copies what is marked with data-t and sends the "translated" event.
 const root = document.documentElement;
 const select = document.querySelector<HTMLSelectElement>('#lang')!;
-const say = (text: string) => {
-  document.getElementById('msg')!.textContent = text;
-};
 let latest = 0;
 
 // Some browsers restore the previous choice when the page is reloaded.
@@ -42,7 +39,7 @@ select.onchange = async () => {
   } catch {
     if (turn !== latest) return;
     select.value = root.lang;
-    say(pageTexts<CommonTexts>().languageFailed);
+    showMessage(pageTexts<CommonTexts>().languageFailed);
     return;
   }
   root.lang = lang;
@@ -52,6 +49,6 @@ select.onchange = async () => {
   } catch {
     // Storage is blocked: the choice stays in the address only.
   }
-  say('');
+  showMessage('');
   document.dispatchEvent(new Event('translated'));
 };

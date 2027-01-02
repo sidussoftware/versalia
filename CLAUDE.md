@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Versalia is a static site of text tools that run in the browser, in five languages. It is built with Astro and TypeScript, without a UI framework, and shipped as one Docker image. Today it has five tools, the case converter, the text comparison and the formatters for JSON, XML and TOML; the design and the next steps are in `docs/superpowers/`.
+Versalia is a static site of text tools that run in the browser, in five languages. It is built with Astro and TypeScript, without a UI framework, and shipped as one Docker image. Today it has five tools, the case converter, the text comparison and the formatters for JSON, XML and TOML; the design is in `docs/superpowers/specs/`.
 
 It follows the shared standards in <https://github.com/sidussoftware/project-standards>, except where this file says otherwise; the Java, database and React parts do not apply.
 
@@ -21,7 +21,7 @@ It follows the shared standards in <https://github.com/sidussoftware/project-sta
 - Changing language does not load a new page, to keep the text and the undo history. `shared/language.ts` fetches the translated page, copies the text and some attributes of the elements marked `data-t`, and sends a `translated` event for what a tool draws by itself. Mark every element that depends on the language, or it stays in the old one. If the two pages come from different versions of the site, nothing changes and a message appears.
 - A browser that goes back to a page restores the texts after the scripts have run, without an `input` event: read them again on `pageshow`.
 - `shared/Editor.astro` and `shared/editor.ts` are the text box with Copy, Undo, Redo and Clear, for tools that change a text. Undo and redo are our own (`shared/history.ts`), because setting `.value` clears the browser's own history. Ctrl+Z is left to the browser while the user is typing.
-- `shared/Formatter.astro` and `shared/formatter.ts` are the screen of a formatter: that text box, plus Format and Compact. The tool gives the function and the messages.
+- `shared/Formatter.astro` and `shared/formatter.ts` are the screen of a formatter: that text box, plus Format and Compact. The tool gives the function and the texts. If the function throws, the text stays and a message says that it failed.
 - A formatter copies the tokens of the text and writes only new spacing: never parse and write values again, which changes long numbers and drops duplicate keys. JSON has no library because `jsonc-parser` takes 4.5 s for 0.3 MB. XML is checked by the browser's `DOMParser`, so `layoutXml` can expect well-formed text; its errors differ between browsers, and between versions of Chromium: GitHub's tests do not use the one installed in Claude's cloud sessions. TOML is checked by `toml-eslint-parser`, which also gives the tokens; it loses a `0` at the very end of a text without a final line break, so we add one, and its stack overflows on one string of more than about 120,000 characters.
 - The `titleCase` label must be unchanged by its own title case conversion. Tests check it, and that conversions stay fast on very long runs of punctuation and spaces: avoid regexes that backtrack.
 
@@ -31,13 +31,13 @@ It follows the shared standards in <https://github.com/sidussoftware/project-sta
 - `SITE_HOST` in the pages is a literal that nginx replaces with the visited domain. Do not hardcode a domain, and do not pass the literal through `new URL`, which changes its case.
 - `/it/` must always answer 200: the image's health check uses it.
 - The licences of the libraries sent to the browser are in `public/licenses/`. A test fails if one changes with an update: copy it again. Add a new library there and to `src/shared/licenses.test.ts`.
-- Fonts in `public/fonts` are cached for 30 days: rename a font file if its content changes.
+- Fonts in `public/fonts`, and the scripts and styles that Astro names after their content, are cached for 30 days: rename a font file if its content changes.
 - Keep the IP in `ports` in `compose.yaml`: without it Docker publishes the port on every interface.
 
 ## Release
 
 - Every push to `main`, or a run started by hand, runs all the checks and publishes the image as `latest` and with the commit id. GitHub never connects to a server: the owner updates it by hand (`DEPLOY.md`).
-- TypeScript stays below 6.1 until `typescript-eslint` supports newer versions. `@playwright/test` is pinned to the version whose browser is installed in Claude's cloud sessions.
+- TypeScript stays below 6.1 until `typescript-eslint` supports newer versions. `@playwright/test` is pinned to the version whose browser is installed in Claude's cloud sessions. `@types/node` has the same major version as `.nvmrc`.
 
 ## Privacy notice
 

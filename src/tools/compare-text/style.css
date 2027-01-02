@@ -9,7 +9,7 @@
 }
 #boxes textarea,
 #result .row {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 15px;
 }
 #boxes textarea {

@@ -1,22 +1,7 @@
+import type { FormatterTexts } from '../../shared/formatter';
 import type { Lang } from '../../shared/languages';
 
-export interface TomlTexts {
-  name: string;
-  title: string;
-  description: string;
-  input: string;
-  placeholder: string;
-  /** Read by the browser script. */
-  script: {
-    valid: string;
-    /** Contains {line} and {column}. */
-    invalid: string;
-    incomplete: string;
-    tooLong: string;
-  };
-}
-
-export const TOML_TEXTS: Record<Lang, TomlTexts> = {
+export const TOML_TEXTS: Record<Lang, FormatterTexts> = {
   it: {
     name: 'Formatta TOML',
     title: 'Formatta e controlla TOML',
@@ -28,7 +13,6 @@ export const TOML_TEXTS: Record<Lang, TomlTexts> = {
       valid: 'TOML valido.',
       invalid: 'TOML non valido: controlla la riga {line}, colonna {column}.',
       incomplete: 'TOML incompleto: manca qualcosa alla fine.',
-      tooLong: 'Un valore è troppo lungo per essere controllato.',
     },
   },
   en: {
@@ -42,7 +26,6 @@ export const TOML_TEXTS: Record<Lang, TomlTexts> = {
       valid: 'Valid TOML.',
       invalid: 'Invalid TOML: check line {line}, column {column}.',
       incomplete: 'Incomplete TOML: something is missing at the end.',
-      tooLong: 'One value is too long to check.',
     },
   },
   es: {
@@ -56,7 +39,6 @@ export const TOML_TEXTS: Record<Lang, TomlTexts> = {
       valid: 'TOML válido.',
       invalid: 'TOML no válido: revisa la línea {line}, columna {column}.',
       incomplete: 'TOML incompleto: falta algo al final.',
-      tooLong: 'Un valor es demasiado largo para comprobarlo.',
     },
   },
   fr: {
@@ -70,7 +52,6 @@ export const TOML_TEXTS: Record<Lang, TomlTexts> = {
       valid: 'TOML valide.',
       invalid: 'TOML non valide : vérifiez la ligne {line}, colonne {column}.',
       incomplete: 'TOML incomplet : il manque quelque chose à la fin.',
-      tooLong: 'Une valeur est trop longue pour être vérifiée.',
     },
   },
   de: {
@@ -84,7 +65,6 @@ export const TOML_TEXTS: Record<Lang, TomlTexts> = {
       valid: 'Gültiges TOML.',
       invalid: 'Ungültiges TOML: Prüfe Zeile {line}, Spalte {column}.',
       incomplete: 'Unvollständiges TOML: Am Ende fehlt etwas.',
-      tooLong: 'Ein Wert ist zu lang, um ihn zu prüfen.',
     },
   },
 };

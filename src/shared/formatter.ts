@@ -1,18 +1,28 @@
 import { createEditor } from './editor';
+import { pageTexts, showMessage, type CommonTexts } from './page-texts';
 
-/** position: where the mistake is in the text. */
-export type Formatted = { text: string; message: string } | { error: string; position?: number };
-
-/** Puts the line and column of a position in the text into a message with {line} and {column}. */
-export function withPlace(message: string, text: string, position: number): string {
-  const lines = text.slice(0, position).split('\n');
-  return message
-    .replace('{line}', String(lines.length))
-    .replace('{column}', String(lines[lines.length - 1].length + 1));
+/** The texts of a formatter's page. */
+export interface FormatterTexts {
+  name: string;
+  title: string;
+  description: string;
+  input: string;
+  placeholder: string;
+  /** Read by the browser script. */
+  script: {
+    valid: string;
+    /** Contains {line} and {column}. */
+    invalid: string;
+    /** For a mistake at the very end of the text. null: use the other message there too. */
+    incomplete: string | null;
+  };
 }
 
+/** error: where the first mistake is in the text. */
+export type Layout = { text: string } | { error: number };
+
 /** Runs the screen of Formatter.astro. layout gets the text and the indent: 2 for Format, 0 for Compact. */
-export function createFormatter(layout: (text: string, indent: number) => Formatted) {
+export function createFormatter(layout: (text: string, indent: number) => Layout) {
   const format = document.querySelector<HTMLButtonElement>('#format')!;
   const compact = document.querySelector<HTMLButtonElement>('#compact');
 
@@ -24,14 +34,28 @@ export function createFormatter(layout: (text: string, indent: number) => Format
   });
 
   const run = (indent: number) => {
-    const result = layout(editor.text, indent);
+    const { text } = editor;
+    const texts = pageTexts<CommonTexts & FormatterTexts['script']>();
+    let result;
+    try {
+      result = layout(text, indent);
+    } catch (e) {
+      // For example, a string so long that the stack is full.
+      console.error(e);
+      showMessage(texts.formatFailed);
+      return;
+    }
     if ('text' in result) {
       editor.set(result.text);
-      editor.message(result.message);
-    } else {
-      if (result.position !== undefined) editor.goTo(result.position);
-      editor.message(result.error);
+      showMessage(texts.valid);
+      return;
     }
+    const lines = text.slice(0, result.error).split('\n');
+    const invalid = texts.invalid
+      .replace('{line}', String(lines.length))
+      .replace('{column}', String(lines.at(-1)!.length + 1));
+    editor.goTo(result.error);
+    showMessage((result.error === text.length && texts.incomplete) || invalid);
   };
   format.onclick = () => run(2);
   if (compact) compact.onclick = () => run(0);

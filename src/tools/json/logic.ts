@@ -1,4 +1,4 @@
-export type Layout = { text: string } | { error: number };
+import type { Layout } from '../../shared/formatter';
 
 // Spaces, then one token: a mark, a string, another value, or the end of the text.
 // The string does not backtrack: plain characters, then an escape and plain characters, repeated.

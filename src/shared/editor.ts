@@ -1,5 +1,5 @@
 import { History } from './history';
-import { pageTexts, type CommonTexts } from './page-texts';
+import { pageTexts, showMessage, type CommonTexts } from './page-texts';
 
 /** The text box with its Copy, Undo, Redo and Clear buttons. onChange runs at the start and after every change of the text. */
 export function createEditor({ onChange }: { onChange(text: string): void }) {
@@ -8,15 +8,9 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
   const [undo, redo, clear, copy] = ['undo', 'redo', 'clear', 'copy'].map(button);
   const history = new History(box.value);
 
-  const message = (text: string) => {
-    const element = document.getElementById('msg')!;
-    element.textContent = text;
-    // On small screens it is below the buttons, out of sight.
-    if (text) element.scrollIntoView({ block: 'nearest' });
-  };
   const refresh = () => {
     if (box.value !== history.value) box.value = history.value;
-    message('');
+    showMessage('');
     undo.disabled = !history.canUndo;
     redo.disabled = !history.canRedo;
     onChange(history.value);
@@ -42,10 +36,10 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(box.value);
-      message(pageTexts<CommonTexts>().copied);
+      showMessage(pageTexts<CommonTexts>().copied);
     } catch {
       box.select();
-      message(pageTexts<CommonTexts>().copyFailed);
+      showMessage(pageTexts<CommonTexts>().copyFailed);
     }
   };
   document.onkeydown = (e) => {
@@ -82,7 +76,6 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
       history.replace(value);
       refresh();
     },
-    message,
     /** Puts the cursor on a mistake in the text and scrolls to it. Nothing is selected: typing would delete it. */
     goTo(position: number) {
       // On a phone the keyboard would cover the message: a read-only box does not open it.

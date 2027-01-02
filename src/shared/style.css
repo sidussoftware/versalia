@@ -24,6 +24,7 @@
   --ink: light-dark(#000, #f4f5f7);
   --line: light-dark(#e6261f, #ff4a42);
   --focus: light-dark(#0a5cff, #7aa7ff);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -54,10 +55,9 @@ a {
 }
 button,
 #lang {
-  font:
-    600 16px/1.2 Figtree,
-    system-ui,
-    sans-serif;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
   color: inherit;
   min-height: 44px;
   cursor: pointer;
@@ -264,15 +264,14 @@ textarea {
   border-radius: 24px;
   background: var(--bg);
   color: inherit;
-  font:
-    18px/1.6 Figtree,
-    system-ui,
-    sans-serif;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.6;
   resize: vertical;
 }
 
 #formatter #text {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 15px;
 }
 #bar {
