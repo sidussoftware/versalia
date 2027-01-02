@@ -8,9 +8,11 @@ interface Props {
   lang: Lang;
   label: string;
   placeholder: string;
+  /** False for a format that needs its line breaks. */
+  compact?: boolean;
 }
 
-const { lang, label, placeholder } = Astro.props;
+const { lang, label, placeholder, compact = true } = Astro.props;
 const t = SHARED[lang];
 ---
 
@@ -19,8 +21,10 @@ const t = SHARED[lang];
     <button id="format" slot="actions" disabled data-t>
       {t.format}
     </button>
-    <button id="compact" slot="actions" disabled data-t>
-      {t.compact}
-    </button>
+    {compact && (
+      <button id="compact" slot="actions" disabled data-t>
+        {t.compact}
+      </button>
+    )}
   </Editor>
 </div>

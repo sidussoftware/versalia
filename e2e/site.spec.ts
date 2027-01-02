@@ -23,7 +23,7 @@ const test = base.extend<{ allowedErrors: RegExp[]; problems: void }>({
   ],
 });
 
-const PATHS = ['', 'text-case/', 'compare-text/', 'json/', 'xml/'];
+const PATHS = ['', 'text-case/', 'compare-text/', 'json/', 'xml/', 'toml/'];
 
 const text = (page: Page) => page.locator('#text');
 const status = (page: Page) => page.getByRole('status');
@@ -694,6 +694,56 @@ test.describe('XML', () => {
     await button(page, 'Formater').click();
     await expect(text(page)).toHaveValue(FORMATTED);
     await expect(status(page)).toHaveText('XML bien formé.');
+  });
+});
+
+test.describe('TOML', () => {
+  const VALID = 'TOML valido.';
+
+  test('formats and undoes', async ({ page }) => {
+    await page.goto('/it/toml/');
+    await expect(button(page, 'Formatta')).toBeDisabled();
+    await expect(button(page, 'Compatta')).toHaveCount(0);
+    await text(page).fill('a=1\n\n\n\nb = [\n1,\n]');
+    await button(page, 'Formatta').click();
+    await expect(text(page)).toHaveValue('a = 1\n\nb = [\n  1,\n]');
+    await expect(status(page)).toHaveText(VALID);
+    await button(page, 'Annulla').click();
+    await expect(text(page)).toHaveValue('a=1\n\n\n\nb = [\n1,\n]');
+  });
+
+  test('points at the mistake and keeps the text', async ({ page }) => {
+    await page.goto('/it/toml/');
+    await text(page).fill('a=1\nname = John');
+    await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText('TOML non valido: controlla la riga 2, colonna 8.');
+    await expect(text(page)).toHaveValue('a=1\nname = John');
+    expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.selectionStart)).toBe(11);
+    await text(page).fill('a = [\n1,');
+    await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText('TOML incompleto: manca qualcosa alla fine.');
+  });
+
+  test('says when a string is too long', async ({ page }) => {
+    await page.goto('/it/toml/');
+    await text(page).evaluate((box: HTMLTextAreaElement) => {
+      box.value = `a="${'x'.repeat(2_000_000)}"`;
+      box.dispatchEvent(new Event('input'));
+    });
+    await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText('Un valore è troppo lungo per essere controllato.');
+    expect(await text(page).evaluate((box: HTMLTextAreaElement) => box.value.slice(0, 4))).toBe('a="x');
+  });
+
+  test('keeps the text when changing language', async ({ page }) => {
+    await page.goto('/it/toml/');
+    await text(page).fill('a=1');
+    await page.locator('#lang').selectOption('es');
+    await expect(page).toHaveURL('/es/toml/');
+    await expect(text(page)).toHaveValue('a=1');
+    await button(page, 'Formatear').click();
+    await expect(text(page)).toHaveValue('a = 1');
+    await expect(status(page)).toHaveText('TOML válido.');
   });
 });
 

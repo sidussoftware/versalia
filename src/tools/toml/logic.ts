@@ -15,7 +15,8 @@ export function layoutToml(text: string): Layout {
     parsed = parseTOML(source);
   } catch (e) {
     if (e instanceof ParseError) return { error: e.index + text.length - source.length };
-    if (e instanceof RangeError) return { tooLong: true };
+    // The stack is full: Firefox has its own error for it.
+    if (e instanceof RangeError || (e as Error).name === 'InternalError') return { tooLong: true };
     throw e;
   }
 
