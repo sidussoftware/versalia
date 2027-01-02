@@ -6,6 +6,7 @@ Text tools that run right in the browser: your text is never sent to a server.
 - **Compare texts** (`/en/compare-text/`): the differences between two texts, line by line and word by word
 - **Format JSON** (`/en/json/`): formats, compacts and checks JSON, and shows where the mistake is. Numbers, keys and texts stay exactly as written
 - **Format XML** (`/en/xml/`): formats, compacts and checks XML, and shows where the mistake is. Only the spaces between tags change; an element with text keeps its content exactly
+- **Format TOML** (`/en/toml/`): tidies up and checks TOML, and shows where the mistake is. Values and comments stay exactly as written
 
 On every page:
 
@@ -64,4 +65,4 @@ Sentence case and title case do not recognize proper nouns, acronyms or German n
 
 ## License
 
-[MIT](LICENSE), except for the [Figtree](https://github.com/erikdkennedy/figtree) font in `public/fonts`, which is under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`), and the [diff](https://github.com/kpdecker/jsdiff) library, which is under the BSD 3-Clause License (`public/licenses/diff.txt`).
+[MIT](LICENSE), except for the [Figtree](https://github.com/erikdkennedy/figtree) font in `public/fonts`, which is under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`), and the libraries [diff](https://github.com/kpdecker/jsdiff) (BSD 3-Clause), [toml-eslint-parser](https://github.com/ota-meshi/toml-eslint-parser) (MIT) and [eslint-visitor-keys](https://github.com/eslint/js) (Apache 2.0). Their licences are in `public/licenses/`.
