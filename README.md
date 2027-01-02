@@ -4,6 +4,7 @@ Text tools that run right in the browser: your text is never sent to a server.
 
 - **Text case** (`/en/text-case/`): upper case, lower case, sentence case, title case and more, with rules for articles, prepositions and apostrophes, and with undo and redo
 - **Compare texts** (`/en/compare-text/`): the differences between two texts, line by line and word by word
+- **Format JSON** (`/en/json/`): formats, compacts and checks JSON, and shows where the mistake is. Numbers, keys and texts stay exactly as written
 
 On every page:
 

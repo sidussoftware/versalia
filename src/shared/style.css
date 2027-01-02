@@ -278,7 +278,8 @@ textarea {
   align-items: center;
   margin-top: 20px;
 }
-#bar #copy {
+/* The main action of the tool. */
+#bar button:first-child {
   background: var(--ink);
   color: var(--bg);
 }

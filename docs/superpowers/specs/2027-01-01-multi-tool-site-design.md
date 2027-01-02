@@ -76,7 +76,7 @@ On an error the text stays untouched, and a message gives the line and, when kno
 
 | | Check | Format | Found while testing |
 |---|---|---|---|
-| JSON | Strict JSON: comments and trailing commas are errors | `jsonc-parser`, which edits only the spacing | `JSON.parse` + `JSON.stringify` would corrupt long numbers and drop duplicate keys |
+| JSON | Strict JSON: comments and trailing commas are errors | Our own small function, which copies the tokens and writes new spacing | `JSON.parse` + `JSON.stringify` would corrupt long numbers and drop duplicate keys. `jsonc-parser` is correct but takes 4.5 s for 0.3 MB |
 | XML | The browser's own parser | Our own small formatter | `xml-formatter` rejects a valid file with a plain `<!DOCTYPE r>` and accepts `<a><b></a>` |
 | TOML | `toml-eslint-parser` (about 10 KB compressed) | Our own, on that parser's tokens | The Prettier plugin 2.x weighs about 10 MB compressed, 4.x needs WebAssembly, which our security policy blocks |
 

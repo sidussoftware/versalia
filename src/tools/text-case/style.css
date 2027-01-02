@@ -33,7 +33,7 @@
   background: var(--line);
 }
 /* The box closes the line that joins the buttons. */
-#text {
+#cases + #text {
   padding-top: 28px;
   border-top: 0;
   border-radius: 0 0 24px 24px;
