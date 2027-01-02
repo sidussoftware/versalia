@@ -1,0 +1,34 @@
+---
+import type { Lang } from './languages';
+import { SHARED } from './texts';
+
+// The text box and its buttons, run by createEditor() in editor.ts. The slot "actions" is for the
+// buttons of the tool; the first button of the bar is drawn as the main one.
+interface Props {
+  lang: Lang;
+  label: string;
+  placeholder: string;
+  value?: string;
+}
+
+const { lang, label, placeholder, value = '' } = Astro.props;
+const t = SHARED[lang];
+---
+
+<textarea id="text" aria-label={label} placeholder={placeholder} spellcheck="false" data-t set:text={value} />
+<div id="bar">
+  <slot name="actions" />
+  <button id="copy" data-t>
+    {t.copy}
+  </button>
+  <button id="undo" title="Ctrl+Z / ⌘Z" disabled data-t>
+    {t.undo}
+  </button>
+  <button id="redo" title="Ctrl+Y / ⇧⌘Z" disabled data-t>
+    {t.redo}
+  </button>
+  <button id="clear" data-t>
+    {t.clear}
+  </button>
+  <slot />
+</div>

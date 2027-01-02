@@ -80,5 +80,15 @@ export function createEditor({ onChange }: { onChange(text: string): void }) {
       refresh();
     },
     message,
+    /** Shows a mistake in the text: puts the cursor there and scrolls to it. */
+    select(position: number) {
+      // On a phone the keyboard would open and cover the message.
+      if (matchMedia('(pointer: coarse)').matches) return;
+      // Chromium scrolls to the cursor only when the box receives the focus, and only without a selection.
+      box.blur();
+      box.setSelectionRange(position, position);
+      box.focus();
+      box.setSelectionRange(position, position + 1);
+    },
   };
 }

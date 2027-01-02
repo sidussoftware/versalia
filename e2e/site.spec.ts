@@ -22,7 +22,7 @@ const test = base.extend<{ allowedErrors: RegExp[]; problems: void }>({
   ],
 });
 
-const PATHS = ['', 'text-case/', 'compare-text/'];
+const PATHS = ['', 'text-case/', 'compare-text/', 'json/'];
 
 const text = (page: Page) => page.locator('#text');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -460,6 +460,86 @@ test.describe('comparison', () => {
     await fill(page, 'a'.repeat(500), 'b'.repeat(500));
     await expect(result(page).locator('.row')).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+});
+
+test.describe('JSON', () => {
+  const status = (page: Page) => page.getByRole('status');
+  const COMPACT = '{"b":1.50,"a":[1,2]}';
+  const FORMATTED = '{\n  "b": 1.50,\n  "a": [\n    1,\n    2\n  ]\n}';
+
+  test('formats, compacts and undoes', async ({ page }) => {
+    await page.goto('/it/json/');
+    await text(page).fill(COMPACT);
+    await button(page, 'Formatta').click();
+    await expect(text(page)).toHaveValue(FORMATTED);
+    await expect(status(page)).toHaveText('JSON valido.');
+    await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText('JSON valido.');
+    await button(page, 'Compatta').click();
+    await expect(text(page)).toHaveValue(COMPACT);
+    await button(page, 'Annulla').click();
+    await expect(text(page)).toHaveValue(FORMATTED);
+    await page.keyboard.press('Control+z');
+    await expect(text(page)).toHaveValue(COMPACT);
+  });
+
+  test('points at the mistake and keeps the text', async ({ page }) => {
+    await page.goto('/it/json/');
+    const good = Array.from({ length: 60 }, (_, i) => `"k${i}": ${i},`).join('\n');
+    const wrong = `{${good}\n"x" 1}`;
+    await text(page).fill(wrong);
+    await text(page).evaluate((box) => (box.scrollTop = 0));
+    await button(page, 'Formatta').click();
+    await expect(status(page)).toHaveText('JSON non valido: controlla la riga 61, colonna 5.');
+    await expect(text(page)).toHaveValue(wrong);
+    await expect(text(page)).toBeFocused();
+    await expect(text(page)).toBeInViewport();
+    const box = await text(page).evaluate((t: HTMLTextAreaElement) => [t.selectionStart, t.scrollTop]);
+    expect(box[0]).toBe(wrong.indexOf('1}'));
+    expect(box[1]).toBeGreaterThan(0);
+  });
+
+  test('says when the text is incomplete', async ({ page }) => {
+    await page.goto('/it/json/');
+    await text(page).fill('{"a":1\n');
+    await button(page, 'Compatta').click();
+    await expect(status(page)).toHaveText('JSON incompleto: manca qualcosa alla fine.');
+    await expect(text(page)).toHaveValue('{"a":1\n');
+  });
+
+  test('has nothing to do without a text', async ({ page }) => {
+    await page.goto('/it/json/');
+    await expect(button(page, 'Formatta')).toBeDisabled();
+    await text(page).fill('  \n');
+    await expect(button(page, 'Compatta')).toBeDisabled();
+    await text(page).fill('1');
+    await expect(button(page, 'Compatta')).toBeEnabled();
+  });
+
+  test('keeps the text when changing language', async ({ page }) => {
+    await page.goto('/it/json/');
+    await text(page).fill(COMPACT);
+    await button(page, 'Formatta').click();
+    await button(page, 'Annulla').click();
+    await page.locator('#lang').selectOption('de');
+    await expect(page).toHaveURL('/de/json/');
+    await expect(text(page)).toHaveValue(COMPACT);
+    await button(page, 'Formatieren').click();
+    await expect(text(page)).toHaveValue(FORMATTED);
+    await expect(status(page)).toHaveText('Gültiges JSON.');
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+    test('does not open the keyboard over the message', async ({ page }) => {
+      await page.goto('/it/json/');
+      await text(page).fill('[1 2]');
+      await button(page, 'Formatta').tap();
+      await expect(status(page)).toHaveText('JSON non valido: controlla la riga 1, colonna 4.');
+      await expect(text(page)).not.toBeFocused();
+    });
   });
 });
 

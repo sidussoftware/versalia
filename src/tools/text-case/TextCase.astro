@@ -1,6 +1,6 @@
 ---
+import Editor from '../../shared/Editor.astro';
 import type { Lang } from '../../shared/languages';
-import { SHARED } from '../../shared/texts';
 import { CASE_IDS } from './logic';
 import './style.css';
 import { TEXT_CASE } from './texts';
@@ -10,7 +10,6 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const shared = SHARED[lang];
 const t = TEXT_CASE[lang];
 ---
 
@@ -21,20 +20,7 @@ const t = TEXT_CASE[lang];
     </button>
   ))}
 </div>
-<textarea id="text" aria-label={t.input} placeholder={t.placeholder} spellcheck="false" data-t set:text={t.sample} />
-<div id="bar">
-  <button id="copy" data-t>
-    {shared.copy}
-  </button>
-  <button id="undo" title="Ctrl+Z / ⌘Z" disabled data-t>
-    {shared.undo}
-  </button>
-  <button id="redo" title="Ctrl+Y / ⇧⌘Z" disabled data-t>
-    {shared.redo}
-  </button>
-  <button id="clear" data-t>
-    {shared.clear}
-  </button>
+<Editor {lang} label={t.input} placeholder={t.placeholder} value={t.sample}>
   <p id="stats"></p>
-</div>
+</Editor>
 <script src="./client.ts"></script>

@@ -1,5 +1,7 @@
 import CompareText from './compare-text/CompareText.astro';
 import { COMPARE_TEXT } from './compare-text/texts';
+import Json from './json/Json.astro';
+import { JSON_TEXTS } from './json/texts';
 import TextCase from './text-case/TextCase.astro';
 import { TEXT_CASE } from './text-case/texts';
 
@@ -7,4 +9,5 @@ import { TEXT_CASE } from './text-case/texts';
 export const TOOLS = [
   { path: 'text-case', texts: TEXT_CASE, Screen: TextCase },
   { path: 'compare-text', texts: COMPARE_TEXT, Screen: CompareText },
+  { path: 'json', texts: JSON_TEXTS, Screen: Json },
 ];

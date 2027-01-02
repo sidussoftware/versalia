@@ -1,0 +1,25 @@
+---
+import Editor from '../../shared/Editor.astro';
+import type { Lang } from '../../shared/languages';
+import './style.css';
+import { JSON_TEXTS } from './texts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = JSON_TEXTS[lang];
+---
+
+<div id="json">
+  <Editor {lang} label={t.input} placeholder={t.placeholder}>
+    <button id="format" slot="actions" disabled data-t>
+      {t.format}
+    </button>
+    <button id="compact" slot="actions" disabled data-t>
+      {t.compact}
+    </button>
+  </Editor>
+</div>
+<script src="./client.ts"></script>
