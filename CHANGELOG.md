@@ -16,4 +16,4 @@ The first numbered version. Before it, the site only changed upper and lower cas
 ### Changed
 
 - The case converter moved to its own address, such as `/en/text-case/`. `/en/` is now the list of tools
-- A server that runs the old site has to be moved by hand, once: see [DEPLOY.md](https://github.com/sidussoftware/versalia/blob/main/DEPLOY.md#moving-from-the-old-setups)
+- A server that runs the old site has to be moved by hand, once: see [DEPLOY.md](https://github.com/sidussoftware/versalia/blob/v1.0.0/DEPLOY.md#moving-from-the-old-setups)
