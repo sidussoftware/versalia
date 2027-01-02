@@ -62,17 +62,17 @@ In the same folder:
 docker compose pull && docker compose up -d --wait
 ```
 
-Every merge into `main` publishes a new image after the tests pass. Nothing reaches B until you run this command.
+This installs the newest [release](https://github.com/sidussoftware/versalia/releases). Nothing reaches B until you run this command.
 
 ## Go back to an older version
 
-Add the full commit id of that version to `.env`, then run `docker compose up -d --wait`:
+Add that version to `.env`, then run `docker compose up -d --wait`:
 
 ```
-VERSALIA_TAG=43fbf5a295f1716a18ef8769c3267bab6faae7b6
+VERSALIA_TAG=v1.0.0
 ```
 
-The ids are in the [list of commits](https://github.com/sidussoftware/versalia/commits/main). Remove the line to follow the newest version again.
+The versions are in the [list of releases](https://github.com/sidussoftware/versalia/releases). Remove the line to follow the newest version again.
 
 ## Remove
 
