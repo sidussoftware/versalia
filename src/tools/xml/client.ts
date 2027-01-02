@@ -11,7 +11,8 @@ const ERROR_NAMESPACES = [
 
 createFormatter((text, indent) => {
   const texts = pageTexts<XmlTexts['script']>();
-  const xml = new DOMParser().parseFromString(text, 'application/xml');
+  // Some browsers refuse a byte order mark, which layoutXml drops.
+  const xml = new DOMParser().parseFromString(text.replace(/^\ufeff/, ''), 'application/xml');
   const error = ERROR_NAMESPACES.map((name) => xml.getElementsByTagNameNS(name, 'parsererror')[0]).find(Boolean);
   if (!error) return { text: layoutXml(text, indent), message: texts.valid };
 
